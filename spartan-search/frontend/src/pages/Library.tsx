@@ -1,10 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { mediaUrl } from "../api/client";
+import { JobProgress } from "../components/Upload";
+import { clearTrackedUploads, removeTrackedUpload, trackedUploads, UploadAction } from "../components/UploadAction";
 import { EmptyState, ErrorState } from "../components/States";
 import { Thumb } from "../components/Thumb";
-import { useCollections, useVideos } from "../hooks/queries";
+import { useJob, useVideos } from "../hooks/queries";
 import { useUrlState } from "../hooks/useSearchState";
 import { formatTime, plural } from "../lib/format";
 
@@ -12,44 +14,58 @@ const PAGE_SIZE = 24;
 
 export function LibraryPage() {
   const { params, update } = useUrlState();
-  const collections = useCollections();
-  const active = params.get("collection") ?? collections.data?.find((c) => c.video_count > 0)?.id ?? collections.data?.[0]?.id;
+  const [jobs, setJobs] = useState(trackedUploads);
   const page = Math.max(1, Number(params.get("page") ?? 1));
-  const videos = useVideos(active, page, PAGE_SIZE);
+  const videos = useVideos("uploads", page, PAGE_SIZE);
   const pages = videos.data ? Math.max(1, Math.ceil(videos.data.total / PAGE_SIZE)) : 1;
 
   useEffect(() => {
     document.title = "Library · Spartan Search";
+    const refresh = () => setJobs(trackedUploads());
+    window.addEventListener("spartan:uploads", refresh);
+    return () => window.removeEventListener("spartan:uploads", refresh);
   }, []);
 
   return (
     <div className="wrap-app pb-16 pt-12 sm:pt-16">
-      <h1 className="h-page">Library</h1>
-      <p className="lead mt-4">Every clip you can search, by collection.</p>
-
-      <div role="tablist" aria-label="Collections" className="mt-8 inline-flex max-w-full flex-wrap rounded-pill bg-fill p-[3px]">
-        {(collections.data ?? []).map((c) => (
-          <button
-            key={c.id}
-            role="tab"
-            type="button"
-            aria-selected={c.id === active}
-            onClick={() => update({ collection: c.id, page: null })}
-            className={`rounded-pill px-4 py-1.5 text-[13px] font-medium transition-all duration-200 ease-out ${
-              c.id === active ? "bg-surface text-text shadow-segment" : "text-text-nav hover:text-text"
-            }`}
-          >
-            {c.name} <span className="text-text-secondary">{c.video_count}</span>
-          </button>
-        ))}
+      <div className="flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <h1 className="h-page">Library</h1>
+          <p className="lead mt-4">Your uploaded videos, ready when processing finishes.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          {jobs.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                clearTrackedUploads();
+                setJobs([]);
+              }}
+              className="btn-secondary h-9 min-h-0 text-[13px]"
+            >
+              Clear upload history
+            </button>
+          )}
+          <UploadAction stay />
+        </div>
       </div>
 
-      <div className="mt-8" role="tabpanel" aria-label={collections.data?.find((c) => c.id === active)?.name}>
+      {jobs.length > 0 && (
+        <section className="mt-8" aria-label="Recent uploads">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {jobs.slice(0, 6).map((job) => (
+              <UploadJob key={job.jobId} job={job} onStale={removeTrackedUpload} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="mt-8">
         {videos.error ? (
           <ErrorState error={videos.error} onRetry={() => videos.refetch()} />
         ) : videos.data && videos.data.items.length === 0 ? (
-          <EmptyState title="This library is empty." action={active === "uploads" ? <Link className="btn-primary" to="/upload">Upload a video</Link> : undefined}>
-            Add clips with the seed script or the admin import endpoint.
+          <EmptyState title="No videos yet.">
+            Upload an MP4, MOV or WebM file to start your library.
           </EmptyState>
         ) : (
           <>
@@ -65,7 +81,7 @@ export function LibraryPage() {
                         </span>
                       </Thumb>
                       <p className="mt-2 line-clamp-2 text-[15px] font-semibold leading-snug">{v.title}</p>
-                      {v.status !== "ready" && <p className="meta capitalize">{v.status}</p>}
+                      <p className="meta mt-1">{v.status === "ready" ? "Ready to search" : v.status === "failed" ? "Could not process" : "Processing video"}</p>
                     </Link>
                   </li>
                 ) : (
@@ -94,4 +110,22 @@ export function LibraryPage() {
       </div>
     </div>
   );
+}
+
+function UploadJob({
+  job,
+  onStale,
+}: {
+  job: ReturnType<typeof trackedUploads>[number];
+  onStale?: (jobId: string) => void;
+}) {
+  const status = useJob(job.jobId);
+  useEffect(() => {
+    if (status.isError) {
+      onStale?.(job.jobId);
+    }
+  }, [status.isError, job.jobId, onStale]);
+
+  if (!status.data) return null;
+  return <JobProgress job={status.data} title={job.title} />;
 }

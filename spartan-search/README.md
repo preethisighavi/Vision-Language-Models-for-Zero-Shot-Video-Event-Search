@@ -4,28 +4,17 @@ Type what happens in a video ("a man is cooking pasta") and get a ranked list of
 
 DATA 298B, Team 1, San José State University. Linear: 298-20 (Website), 298-46 (Search API), 298-47 (Search website). 298-49 (Ensemble ranker) plugs in through `ModelAdapter.fuse` / a new adapter; 298-48 and 298-50 (deploy) are not done yet.
 
-Everything runs end to end today on a **mock model** with deterministic fake results. Real models (CLIP, Spartan VLM) plug in later without touching the frontend or the API.
+For local testing, Search and Compare use Spartan VLM and the `internvl` option backed by an InternVideo2-CLIP ONNX export. Uploaded videos are the only dataset shown in the UI. The benchmark page still shows the saved research evaluation results.
 
 ## Quick start
 
-**Docker** (API, worker, Redis, frontend):
-
-```bash
-cd spartan-search
-cp .env.example .env        # optional
-docker compose up --build
-```
-
-Open http://localhost:5173. On first boot the API generates 30 short synthetic clips and indexes them, so the site works with zero downloads.
-
-**Without Docker** (needs Python 3.11, Node 20+, and ffmpeg):
+**Local run** (needs Python, Node, and ffmpeg):
 
 ```bash
 # backend
 cd spartan-search/backend
-python3.11 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m seed                       # generates + indexes the sample clips
-.venv/bin/uvicorn app.main:app --port 8000     # API docs at http://localhost:8000/docs
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/uvicorn app.main:app --port 8000
 
 # frontend (second terminal)
 cd spartan-search/frontend
@@ -33,7 +22,9 @@ npm install
 npm run dev                                    # http://localhost:5173, proxies /api to :8000
 ```
 
-Without `REDIS_URL`, uploads are processed with FastAPI `BackgroundTasks` inside the API process.
+Open http://localhost:5173, click **Upload videos**, and select one or more MP4, MOV, or WebM files. Library shows "Waiting to process", "Processing video", or "Ready to search". Search and Compare use those uploaded files. Without `REDIS_URL`, uploads are processed inside the API process.
+
+The Spartan source is read from `models/SpartanVLM/` in the repository, with an older sibling-folder layout supported as a fallback. Checkpoint weights and InternVideo2-CLIP ONNX exports are excluded from Git. Set `SPARTAN_MODEL_DIR`, `SPARTAN_CHECKPOINT`, `INTERNVL_VISION_ONNX`, `INTERNVL_TEXT_ONNX`, and `INTERNVL_TOKENIZER_DIR` to their local paths before running the real models. The InternVideo2-CLIP `.safetensors` fine-tuned checkpoint is separate and is not used by this ONNX inference path. The Docker configuration does not mount local model folders by default.
 
 **Tests**
 
@@ -50,7 +41,7 @@ spartan-search/
 │  ├─ app/
 │  │  ├─ api/        catalog (health, models, collections), search, videos (stream, thumbnail),
 │  │  │              uploads (POST /videos, jobs), explore (localize, compare, benchmarks, feedback), admin
-│  │  ├─ models/     ← the model layer: base.py (ModelAdapter), registry.py, mock.py, clip_stub.py, spartan_stub.py
+│  │  ├─ models/     ← the model layer: base.py (ModelAdapter), registry.py, local_models.py
 │  │  ├─ index/      VectorIndex protocol, numpy_index.py (default), chroma/pinecone stubs
 │  │  ├─ store/      feature_store.py (per-window frame features), media_store.py (videos, thumbnails)
 │  │  ├─ services/   search, localize, ingest, compare, benchmarks, library import, ffmpeg helpers
@@ -73,7 +64,7 @@ The frontend never knows which model runs, and the API only talks to models thro
 | Method | Called when | Returns |
 | --- | --- | --- |
 | `load()` | first use (or startup if `PRELOAD_MODELS=true`) | – |
-| `encode_text(texts)` | every search | `TextEncoding`: 512-d L2-normalised embedding (+ optional token states) |
+| `encode_text(texts)` | every search | `TextEncoding`: L2-normalised embedding (+ optional token states) |
 | `encode_window(frames, times, context=None)` | indexing; `frames` is `(T, 224, 224, 3)` uint8 RGB | `WindowEncoding`: embedding for the index + per-frame features |
 | `rerank(text, candidates)` | search, if `supports_rerank` | one score per candidate |
 | `localize(text, frame_features, frame_times)` | search / video detail, if `supports_localize` | spans + per-frame saliency |
@@ -81,10 +72,9 @@ The frontend never knows which model runs, and the API only talks to models thro
 
 Steps:
 
-1. Implement the class, for example by filling in the `TODO(team)` parts of `clip_stub.py` or `spartan_stub.py`. Any import path works; `tests/dummy_adapter.py` lives outside `app/`.
-2. Add or enable its entry in `backend/models.yaml`. `params` are passed to the constructor; `${CHECKPOINT_DIR}` is expanded from the environment. Put checkpoints in `CHECKPOINT_DIR`.
-3. Build its index for each library:
-   `curl -X POST localhost:8000/api/v1/admin/reindex -H 'X-Admin-Key: change-me' -H 'Content-Type: application/json' -d '{"model":"spartan-v1","collection":"msrvtt-1ka"}'`
+1. Implement a class matching `ModelAdapter`; `local_models.py` contains the two current adapters.
+2. Add or enable it in `backend/models.yaml`. `params` are passed to its constructor.
+3. Upload videos in the UI; ingestion builds an index for each enabled model.
 
 Each `(model, collection)` gets its own index, so models never mix. Until a model's index is built, searching it returns `409 index_not_ready`, and the UI shows a banner.
 
@@ -105,13 +95,12 @@ All endpoints are under `/api/v1`. The OpenAPI spec is at `/openapi.json`, and t
 
 `GET /health` · `GET /models` · `GET /collections` · `POST /search` · `POST /search/compare` · `GET /videos` · `GET /videos/{id}` · `GET /videos/{id}/stream` (Range, 206) · `GET /videos/{id}/thumbnail?t=` · `POST /videos/{id}/localize` · `POST /videos` (upload, 202) · `GET /jobs/{id}` · `DELETE /videos/{id}` · `GET /benchmarks` · `POST /feedback` · `POST /admin/reindex` · `GET /admin/stats` · `POST /admin/collections` · `POST /admin/import`
 
-Admin endpoints need `X-Admin-Key`. Uploads need `X-Upload-Key` if `DEMO_UPLOAD_KEY` is set. Search is limited to 60 requests per minute per IP, and uploads to 10 per hour per IP. `SITE_PASSWORD` turns on basic auth for the whole API.
+Admin endpoints need `X-Admin-Key`. Uploads need `X-Upload-Key` if `DEMO_UPLOAD_KEY` is set. Search is limited to 60 requests per minute per IP, and local uploads to 100 per hour per IP. `SITE_PASSWORD` turns on basic auth for the whole API.
 
 ## Decisions where the spec left room
 
 - **`encode_window` takes an optional `context`** (video id, window id, title). Real models should ignore it; the mock needs titles to produce sensible orderings without reading pixels.
-- **Two mock models are enabled** (`mock`, `mock-baseline`) so that Compare has two columns before any real model exists. CLIP and Spartan are present in `models.yaml` but disabled.
-- **Mock latency:** handlers are synchronous (FastAPI runs them in a thread pool), so the mock uses `time.sleep`, not `asyncio.sleep`. It adds 5–30 ms for text encoding and re-ranking, and 0.5–3 ms per localized video, which keeps `/search` p95 under 100 ms (measured at about 90 ms).
+- **Two local models are enabled** (`spartan-vlm`, `internvl`). The mock and CLIP stubs remain in the codebase for development but are not registered in the app.
 - **Benchmarks:** `results/model_results.csv` has no `protocol`/`notes` columns yet, so they come from `benchmarks_meta.yaml`, or from those columns if they are added later. Top-1/Top-5 accuracy duplicate R@1/R@5 and are dropped; `avg_query_latency_sec` is shown as `latency_ms`.
 - **Upload windows** use the default model's `window_seconds`/`window_stride`. Library clips of 60 s or less are one window.
 - **Saliency** is resampled to 1 value per second over the whole video.
@@ -120,7 +109,7 @@ Admin endpoints need `X-Admin-Key`. Uploads need `X-Upload-Key` if `DEMO_UPLOAD_
 
 ## Not done yet
 
-- Real CLIP and Spartan adapters (stubs with TODOs are in place), and the Chroma and Pinecone index backends (stubs).
+- A production model packaging and deployment path, plus the Chroma and Pinecone index backends (stubs).
 - Deployment (298-48 API, 298-50 website). The API image is CPU-only and has a health check; the frontend has a static `prod` build target (`docker build --target prod`).
 - Dark mode is in the nav (moon / sun). It follows the system setting until you pick one, then remembers the choice.
 - Lighthouse has not been run yet.

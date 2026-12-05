@@ -1,16 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { BrowserRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 
 import { Footer, NavBar } from "../components/NavBar";
 import { AboutPage } from "../pages/About";
 import { BenchmarksPage } from "../pages/Benchmarks";
 import { ComparePage } from "../pages/Compare";
+import { GeneratePage } from "../pages/Generate";
 import { HomePage } from "../pages/Home";
 import { LibraryPage } from "../pages/Library";
 import { NotFoundPage } from "../pages/NotFound";
-import { SearchPage } from "../pages/Search";
-import { UploadPage } from "../pages/Upload";
 import { VideoDetailPage } from "../pages/VideoDetail";
 
 export function makeQueryClient() {
@@ -21,7 +20,9 @@ export function makeQueryClient() {
 
 function ScrollToTop() {
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return null;
 }
 
@@ -43,10 +44,11 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
-        <Route path="search" element={<SearchPage />} />
+        <Route path="search" element={<HomePage />} />
+        <Route path="generate" element={<GeneratePage />} />
         <Route path="video/:id" element={<VideoDetailPage />} />
         <Route path="compare" element={<ComparePage />} />
-        <Route path="upload" element={<UploadPage />} />
+        <Route path="upload" element={<Navigate to="/" replace />} />
         <Route path="library" element={<LibraryPage />} />
         <Route path="benchmarks" element={<BenchmarksPage />} />
         <Route path="about" element={<AboutPage />} />

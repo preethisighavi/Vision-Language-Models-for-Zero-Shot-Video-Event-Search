@@ -30,6 +30,9 @@ class FeatureStore:
         with np.load(path) as data:
             return data["features"], data["times"]
 
+    def has(self, model_id: str, window_id: str) -> bool:
+        return self._path(model_id, window_id).is_file()
+
     def get_many(self, model_id: str, window_ids: Sequence[str]) -> dict[str, tuple[np.ndarray, np.ndarray]]:
         out = {}
         for wid in window_ids:

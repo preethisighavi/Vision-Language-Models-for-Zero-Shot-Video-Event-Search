@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "Spartan Search Dashboards"
+    orgId: 1
+    folder: "Spartan Search"
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /Users/abhinav/Desktop/DATA298B/Vision-Language-Models-for-Zero-Shot-Video-Event-Search/spartan-search/monitoring/grafana/dashboards

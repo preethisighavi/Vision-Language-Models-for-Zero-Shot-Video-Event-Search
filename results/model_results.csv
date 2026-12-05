@@ -1,35 +1,107 @@
 model,variant,dataset,metric_name,metric_value,source_file
-CLIP,zero_shot,MSVD,R@1,0.33090804307891797,clip_zeroshot_results.json
+CLIP,zero_shot,MSVD,R@1,0.3309080430789179,clip_zeroshot_results.json
 CLIP,zero_shot,MSVD,R@5,0.59262327558261,clip_zeroshot_results.json
 CLIP,zero_shot,MSVD,R@10,0.6970068076216547,clip_zeroshot_results.json
 CLIP,zero_shot,MSVD,MRR,0.452596668310793,clip_zeroshot_results.json
 CLIP,zero_shot,MSVD,MeanRank,23.68800201707308,clip_zeroshot_results.json
 CLIP,zero_shot,MSVD,MedianRank,3.0,clip_zeroshot_results.json
-CLIP,zero_shot,MSVD,Top1Accuracy,0.33090804307891797,clip_zeroshot_results.json
-CLIP,zero_shot,MSVD,Top5Accuracy,0.59262327558261,clip_zeroshot_results.json
 CLIP,zero_shot,MSVD,avg_query_latency_sec,0.008983800619302821,clip_zeroshot_results.json
-CLIP,fine_tuned,MSVD,R@1,0.36638691784029104,clip_finetuned_results.json
+CLIP,fine_tuned,MSVD,R@1,0.366386917840291,clip_finetuned_results.json
 CLIP,fine_tuned,MSVD,R@5,0.6792493606598711,clip_finetuned_results.json
 CLIP,fine_tuned,MSVD,R@10,0.7866945214854303,clip_finetuned_results.json
 CLIP,fine_tuned,MSVD,MRR,0.5066886064597899,clip_finetuned_results.json
-CLIP,fine_tuned,MSVD,MeanRank,14.134351474984692,clip_finetuned_results.json
+CLIP,fine_tuned,MSVD,MeanRank,14.1342,CLIP_eval.ipynb
 CLIP,fine_tuned,MSVD,MedianRank,2.0,clip_finetuned_results.json
-CLIP,fine_tuned,MSVD,Top1Accuracy,0.36638691784029104,clip_finetuned_results.json
-CLIP,fine_tuned,MSVD,Top5Accuracy,0.6792493606598711,clip_finetuned_results.json
-CLIP,fine_tuned,MSVD,avg_query_latency_sec,0.03653409654261232,clip_finetuned_results.json
+CLIP,fine_tuned,MSVD,avg_query_latency_sec,0.002511,CLIP_eval.ipynb
 CLIP,fine_tuned,MSRVTT,R@1,0.34,clip_finetuned_results.json
 CLIP,fine_tuned,MSRVTT,R@5,0.584,clip_finetuned_results.json
 CLIP,fine_tuned,MSRVTT,R@10,0.689,clip_finetuned_results.json
 CLIP,fine_tuned,MSRVTT,MRR,0.4560530065702406,clip_finetuned_results.json
 CLIP,fine_tuned,MSRVTT,MeanRank,27.761,clip_finetuned_results.json
 CLIP,fine_tuned,MSRVTT,MedianRank,3.0,clip_finetuned_results.json
-CLIP,fine_tuned,MSRVTT,Top1Accuracy,0.34,clip_finetuned_results.json
-CLIP,fine_tuned,MSRVTT,Top5Accuracy,0.584,clip_finetuned_results.json
 CLIP,fine_tuned,MSRVTT,avg_query_latency_sec,1.0233718147277833,clip_finetuned_results.json
-CLIP,fine_tuned_v2,MSVD,R@1,0.3648380938659367,clip_finetuned_v2_results.json
-CLIP,fine_tuned_v2,MSVD,R@5,0.6646255808089904,clip_finetuned_v2_results.json
-CLIP,fine_tuned_v2,MSVD,R@10,0.7740157763930411,clip_finetuned_v2_results.json
-CLIP,fine_tuned_v2,MSVD,MRR,0.5018587867848034,clip_finetuned_v2_results.json
-CLIP,fine_tuned_v2,MSVD,MeanRank,15.249504736519828,clip_finetuned_v2_results.json
-CLIP,fine_tuned_v2,MSVD,MedianRank,2.0,clip_finetuned_v2_results.json
-CLIP,fine_tuned_v2,MSVD,avg_query_latency_sec,0.01614055593011273,clip_finetuned_v2_results.json
+BLIP,zero_shot,MSVD,R@1,0.3757,Workbook 2.pdf (BLIP_12.ipynb)
+BLIP,zero_shot,MSVD,R@5,0.6549,Workbook 2.pdf (BLIP_12.ipynb)
+BLIP,zero_shot,MSVD,R@10,0.7412,Workbook 2.pdf (BLIP_12.ipynb)
+BLIP,zero_shot,MSVD,MRR,0.5016,Workbook 2.pdf (BLIP_12.ipynb)
+BLIP,zero_shot,MSVD,MeanRank,20.92,Workbook 2.pdf (BLIP_12.ipynb)
+BLIP,zero_shot,MSVD,MedianRank,2.0,Workbook 2.pdf (BLIP_12.ipynb)
+BLIP,fine_tuned,MSVD,R@1,0.4001,Workbook 2.pdf
+BLIP,fine_tuned,MSVD,R@5,0.6893,Workbook 2.pdf
+BLIP,fine_tuned,MSVD,R@10,0.7803,Workbook 2.pdf
+BLIP,fine_tuned,MSVD,MRR,0.5302,Workbook 2.pdf
+BLIP,fine_tuned,MSVD,MeanRank,15.75,Workbook 2.pdf
+BLIP,fine_tuned,MSVD,MedianRank,2.0,Workbook 2.pdf
+BLIP,fine_tuned,MSVD,avg_query_latency_sec,0.00068,Workbook 2.pdf
+BLIP,zero_shot,MSRVTT,R@1,0.314125,BLIP/BLIP_18.ipynb
+BLIP,zero_shot,MSRVTT,R@5,0.546563,BLIP/BLIP_18.ipynb
+BLIP,zero_shot,MSRVTT,R@10,0.644415,BLIP/BLIP_18.ipynb
+BLIP,zero_shot,MSRVTT,MRR,0.425246,BLIP/BLIP_18.ipynb
+BLIP,zero_shot,MSRVTT,MeanRank,39.012675,BLIP/BLIP_18.ipynb
+BLIP,zero_shot,MSRVTT,MedianRank,4.0,BLIP/BLIP_18.ipynb
+BLIP,fine_tuned,MSRVTT,R@1,0.338238,BLIP/BLIP_18.ipynb
+BLIP,fine_tuned,MSRVTT,R@5,0.590709,BLIP/BLIP_18.ipynb
+BLIP,fine_tuned,MSRVTT,R@10,0.690977,BLIP/BLIP_18.ipynb
+BLIP,fine_tuned,MSRVTT,MRR,0.456921,BLIP/BLIP_18.ipynb
+BLIP,fine_tuned,MSRVTT,MeanRank,27.079699,BLIP/BLIP_18.ipynb
+BLIP,fine_tuned,MSRVTT,MedianRank,3.0,BLIP/BLIP_18.ipynb
+Flamingo,inspired,MSVD,R@1,0.2856,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSVD,R@5,0.6068,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSVD,R@10,0.7362,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSVD,MRR,0.4317,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSVD,MeanRank,18.2001,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSVD,MedianRank,3.0,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSRVTT,R@1,0.119,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSRVTT,R@5,0.284,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSRVTT,R@10,0.394,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSRVTT,MRR,0.2049,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSRVTT,MeanRank,82.791,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,inspired,MSRVTT,MedianRank,18.0,Flamingo/NB4_Retrieval_Demo.ipynb
+Flamingo,fine_tuned,MSVD,R@1,0.3292,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSVD,R@5,0.6546,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSVD,R@10,0.7737,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSVD,MRR,0.4756,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSVD,MeanRank,14.9162,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSVD,MedianRank,3.0,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSRVTT,R@1,0.253,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSRVTT,R@5,0.54,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSRVTT,R@10,0.677,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSRVTT,MRR,0.3881,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSRVTT,MeanRank,24.082,Flamingo/NB7_Eval_Finetuned.ipynb
+Flamingo,fine_tuned,MSRVTT,MedianRank,5.0,Flamingo/NB7_Eval_Finetuned.ipynb
+SpartanVLM,trained,MSVD,R@1,0.3865671641791044,SpartanVLM/results/spartan_vlm_msvd.json
+SpartanVLM,trained,MSVD,R@5,0.6940298507462687,SpartanVLM/results/spartan_vlm_msvd.json
+SpartanVLM,trained,MSVD,R@10,0.798507462686567,SpartanVLM/results/spartan_vlm_msvd.json
+SpartanVLM,trained,MSVD,MRR,0.5255083924356659,SpartanVLM/results/spartan_vlm_msvd.json
+SpartanVLM,trained,MSVD,MedianRank,2.0,SpartanVLM/results/spartan_vlm_msvd.json
+SpartanVLM,trained,MSVD,MeanRank,12.552238805970148,SpartanVLM/results/spartan_vlm_msvd.json
+SpartanVLM,trained,MSRVTT,R@1,0.216,SpartanVLM/results/spartan_vlm_msrvtt.json
+SpartanVLM,trained,MSRVTT,R@5,0.421,SpartanVLM/results/spartan_vlm_msrvtt.json
+SpartanVLM,trained,MSRVTT,R@10,0.544,SpartanVLM/results/spartan_vlm_msrvtt.json
+SpartanVLM,trained,MSRVTT,MRR,0.3212165293403937,SpartanVLM/results/spartan_vlm_msrvtt.json
+SpartanVLM,trained,MSRVTT,MedianRank,8.0,SpartanVLM/results/spartan_vlm_msrvtt.json
+SpartanVLM,trained,MSRVTT,MeanRank,51.686,SpartanVLM/results/spartan_vlm_msrvtt.json
+InternVL,baseline,MSVD,R@1,0.6582089552238806,models/InternVL/results/internvl_baseline_msvd.json
+InternVL,baseline,MSVD,R@5,0.9104477611940298,models/InternVL/results/internvl_baseline_msvd.json
+InternVL,baseline,MSVD,R@10,0.9552238805970148,models/InternVL/results/internvl_baseline_msvd.json
+InternVL,baseline,MSVD,MRR,0.7672329966521638,models/InternVL/results/internvl_baseline_msvd.json
+InternVL,baseline,MSVD,MeanRank,3.02,Workbook 2.pdf
+InternVL,baseline,MSVD,MedianRank,1.0,models/InternVL/results/internvl_baseline_msvd.json
+InternVL,fine_tuned,MSVD,R@1,0.6582089552238806,models/InternVL/results/internvl_finetuned_msvd.json
+InternVL,fine_tuned,MSVD,R@5,0.9104477611940298,models/InternVL/results/internvl_finetuned_msvd.json
+InternVL,fine_tuned,MSVD,R@10,0.9567164179104478,models/InternVL/results/internvl_finetuned_msvd.json
+InternVL,fine_tuned,MSVD,MRR,0.7669419048589468,models/InternVL/results/internvl_finetuned_msvd.json
+InternVL,fine_tuned,MSVD,MedianRank,1.0,models/InternVL/results/internvl_finetuned_msvd.json
+InternVL,fine_tuned,MSVD,MeanRank,3.02089552238806,models/InternVL/results/internvl_finetuned_msvd.json
+InternVL,baseline,MSRVTT,R@1,0.419,models/InternVL/results/internvl_baseline_msr_vtt.json
+InternVL,baseline,MSRVTT,R@5,0.657,models/InternVL/results/internvl_baseline_msr_vtt.json
+InternVL,baseline,MSRVTT,R@10,0.759,models/InternVL/results/internvl_baseline_msr_vtt.json
+InternVL,baseline,MSRVTT,MRR,0.5287169825336906,models/InternVL/results/internvl_baseline_msr_vtt.json
+InternVL,baseline,MSRVTT,MeanRank,22.45,Workbook 2.pdf
+InternVL,baseline,MSRVTT,MedianRank,2.0,models/InternVL/results/internvl_baseline_msr_vtt.json
+InternVL,fine_tuned,MSRVTT,R@1,0.42,models/InternVL/results/internvl_finetuned_msr_vtt.json
+InternVL,fine_tuned,MSRVTT,R@5,0.658,models/InternVL/results/internvl_finetuned_msr_vtt.json
+InternVL,fine_tuned,MSRVTT,R@10,0.753,models/InternVL/results/internvl_finetuned_msr_vtt.json
+InternVL,fine_tuned,MSRVTT,MRR,0.5295214063085032,models/InternVL/results/internvl_finetuned_msr_vtt.json
+InternVL,fine_tuned,MSRVTT,MedianRank,2.0,models/InternVL/results/internvl_finetuned_msr_vtt.json
+InternVL,fine_tuned,MSRVTT,MeanRank,22.304,models/InternVL/results/internvl_finetuned_msr_vtt.json

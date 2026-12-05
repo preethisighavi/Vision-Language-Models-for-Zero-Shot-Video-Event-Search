@@ -1,29 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import type { CollectionInfo, ModelInfo } from "../api/client";
-
-/** Picks the model and library from the URL, falling back to sensible defaults. */
-export function resolveSelection(
-  params: URLSearchParams,
-  models: ModelInfo[] | undefined,
-  collections: CollectionInfo[] | undefined,
-) {
-  const modelParam = params.get("model");
-  const model =
-    (models ?? []).find((m) => m.id === modelParam)?.id ??
-    (models ?? []).find((m) => m.default)?.id ??
-    models?.[0]?.id ??
-    "";
-  const collectionParam = params.get("collection");
-  const collection =
-    (collections ?? []).find((c) => c.id === collectionParam)?.id ??
-    (collections ?? []).find((c) => c.video_count > 0)?.id ??
-    collections?.[0]?.id ??
-    "";
-  return { model, collection };
-}
-
 export function useUrlState() {
   const [params, setParams] = useSearchParams();
   return useMemo(() => {

@@ -121,14 +121,24 @@ def test_feedback_and_admin(client):
 
 def test_upload_flow(client, tiny_video):
     with open(tiny_video, "rb") as f:
-        r = client.post(f"{API}/videos", files={"file": ("my_birthday.mp4", f, "video/mp4")})
+        r = client.post(f"{API}/videos", data={"model": "mock-baseline"},
+                        files={"file": ("my_birthday.mp4", f, "video/mp4")})
     assert r.status_code == 202
     video_id, job_id = r.json()["video_id"], r.json()["job_id"]
     job = client.get(f"{API}/jobs/{job_id}").json()  # BackgroundTasks run before TestClient returns
     assert job["status"] == "indexed" and job["progress"] == 1.0
 
-    hits = search(client, query="birthday", collection="uploads", video_id=video_id).json()["results"]
+    hits = search(client, query="birthday", collection="uploads", video_id=video_id,
+                  model="mock-baseline").json()["results"]
     assert [h["video_id"] for h in hits] == [video_id] and hits[0]["spans"]
+
+    missing = search(client, query="birthday", collection="uploads", video_id=video_id, model="mock")
+    assert missing.status_code == 409 and missing.json()["error"]["code"] == "index_not_ready"
+    prepared = client.post(f"{API}/videos/{video_id}/index", json={"model": "mock"})
+    assert prepared.status_code == 202
+    assert client.get(f"{API}/jobs/{prepared.json()['job_id']}").json()["status"] == "indexed"
+    assert search(client, query="birthday", collection="uploads", video_id=video_id,
+                  model="mock").json()["results"]
 
     assert client.delete(f"{API}/videos/{video_id}").status_code == 401
     assert client.delete(f"{API}/videos/{video_id}", headers=ADMIN).status_code == 204

@@ -9,26 +9,29 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    data_dir: Path = Path("./data")
-    checkpoint_dir: Path = Path("./checkpoints")
+    data_dir: Path = BACKEND_DIR / "data"
+    checkpoint_dir: Path = BACKEND_DIR / "checkpoints"
     database_url: str = ""
     redis_url: str = ""
     index_backend: str = "numpy"
+    chroma_host: str = ""
+    chroma_port: int = 8001
     pinecone_api_key: str = ""
     pinecone_index: str = ""
     cors_origins: str = "http://localhost:5173"
     admin_key: str = "change-me"
     demo_upload_key: str = ""
     site_password: str = ""
-    max_upload_mb: int = 200
+    max_upload_mb: int = 1024
     max_upload_seconds: int = 600
+    enable_prompt_discovery: bool = False
     preload_models: bool = False
     mock_latency: bool = True
     models_yaml: Path = BACKEND_DIR / "models.yaml"
     results_csv: Path = BACKEND_DIR.parent.parent / "results" / "model_results.csv"
     benchmarks_meta: Path = BACKEND_DIR / "benchmarks_meta.yaml"
     search_rate_per_min: int = 60
-    upload_rate_per_hour: int = 10
+    upload_rate_per_hour: int = 100
 
     @property
     def db_url(self) -> str:

@@ -7,6 +7,9 @@ x-backend: &backend
     DATA_DIR: /app/data
     DATABASE_URL: sqlite:////app/data/spartan.db
     REDIS_URL: redis://redis:6379/0
+    INDEX_BACKEND: ${INDEX_BACKEND:-chroma}
+    CHROMA_HOST: ${CHROMA_HOST:-chroma}
+    CHROMA_PORT: ${CHROMA_PORT:-8001}
     RESULTS_CSV: /results/model_results.csv
     CHECKPOINT_DIR: /app/checkpoints
   volumes:
@@ -15,6 +18,7 @@ x-backend: &backend
     - ../results:/results:ro
   depends_on:
     - redis
+    - chroma
 
 services:
   api:
@@ -30,6 +34,36 @@ services:
 
   redis:
     image: redis:7-alpine
+
+  chroma:
+    image: chromadb/chroma:latest
+    command: ["run", "--host", "0.0.0.0", "--port", "8001", "--path", "/chroma/chroma"]
+    volumes:
+      - ./data/index/chroma:/chroma/chroma
+    ports:
+      - "8001:8001"
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
 
   frontend:
     build:

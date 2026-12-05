@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useId, useState } from "react";
 
-import type { CollectionInfo, ModelInfo } from "../api/client";
+import type { ModelInfo, VideoSummary } from "../api/client";
 import { SearchIcon } from "./Icons";
 
 interface SearchBarProps {
@@ -68,60 +68,62 @@ export function ModelSwitch({
   onChange: (id: string) => void;
   label?: string;
 }) {
+  const id = useId();
   return (
-    <div role="group" aria-label={label} className="inline-flex max-w-full flex-wrap rounded-pill bg-fill p-[3px]">
-      {models.map((m) => {
-        const selected = m.id === value;
-        return (
-          <button
-            key={m.id}
-            type="button"
-            aria-pressed={selected}
-            title={m.description}
-            onClick={() => onChange(m.id)}
-            className={`rounded-pill px-4 py-1.5 text-[13px] font-medium transition-all duration-200 ease-out ${
-              selected ? "bg-surface text-text shadow-segment" : "text-text-nav hover:text-text"
-            }`}
-          >
-            {m.name}
-            {m.status !== "ready" && <span className="ml-1 text-text-secondary">({m.status})</span>}
-          </button>
-        );
-      })}
+    <div className="relative inline-flex max-w-full items-center">
+      <label htmlFor={id} className="sr-only">{label}</label>
+      <select
+        id={id}
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className="h-9 max-w-full cursor-pointer appearance-none rounded-pill bg-fill py-1.5 pl-4 pr-9 text-[13px] font-semibold text-text transition-colors hover:bg-track focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+      </select>
+      <svg className="pointer-events-none absolute right-3 text-text-nav" width="12" height="8" viewBox="0 0 12 8" aria-hidden>
+        <path d="m1 1 5 5 5-5" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </div>
   );
 }
 
-export function LibrarySelect({
-  collections,
+export function VideoSelect({
+  videos,
   value,
   onChange,
 }: {
-  collections: CollectionInfo[];
+  videos: VideoSummary[];
   value: string;
   onChange: (id: string) => void;
 }) {
   const id = useId();
+  const uploadedAt = (value: string) => {
+    const utc = /(?:Z|[+-]\d\d:\d\d)$/.test(value) ? value : `${value}Z`;
+    return new Date(utc).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  };
   return (
-    <div className="relative inline-flex items-center">
-      <label htmlFor={id} className="sr-only">
-        Library
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="h-[34px] cursor-pointer appearance-none rounded-pill bg-fill pl-4 pr-9 text-[13px] font-medium text-text transition-colors hover:bg-track"
-      >
-        {collections.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.name} ({c.video_count.toLocaleString()})
-          </option>
-        ))}
-      </select>
-      <svg className="pointer-events-none absolute right-3.5 text-text-nav" width="10" height="6" viewBox="0 0 10 6" aria-hidden>
-        <path d="M1 1l4 4 4-4" stroke="currentColor" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      </svg>
+    <div className="inline-flex max-w-full items-center gap-2">
+      <label htmlFor={id} className="shrink-0 text-[13px] font-medium text-text-nav">Search in</label>
+      <div className="relative min-w-0">
+        <select
+          id={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-9 max-w-[220px] cursor-pointer appearance-none rounded-pill bg-fill py-1.5 pl-4 pr-9 text-[13px] font-semibold text-text transition-colors hover:bg-track focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:max-w-[320px]"
+        >
+          <option value="" disabled>Choose a video</option>
+          {videos.map((video) => (
+            <option key={video.id} value={video.id} disabled={video.status !== "ready"}>
+              {video.title}{video.status === "ready" ? "" : video.status === "failed" ? " · Could not process" : " · Processing"}
+              {` · ${uploadedAt(video.created_at)}`}
+            </option>
+          ))}
+        </select>
+        <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-text-nav" width="12" height="8" viewBox="0 0 12 8" aria-hidden>
+          <path d="m1 1 5 5 5-5" stroke="currentColor" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </div>
     </div>
   );
 }

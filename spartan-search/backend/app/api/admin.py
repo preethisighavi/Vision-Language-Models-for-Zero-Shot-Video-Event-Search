@@ -17,6 +17,7 @@ from app.services import catalog
 from app.services.ingest_service import remove_vectors
 from app.services.library_service import import_folder
 from app.store.media_store import MediaStore
+from app.store.parquet_export import export_catalog_parquet
 from app.worker import tasks
 from app.worker.queue import enqueue
 
@@ -108,3 +109,13 @@ def import_library(req: ImportRequest, background: BackgroundTasks, session: Ses
     session.commit()
     background.add_task(_import_job, req.collection, str(folder), job_id)
     return JobAccepted(job_id=job_id)
+
+
+@router.post("/admin/export-parquet", dependencies=[Depends(require_admin)])
+def export_parquet(session: Session = Depends(get_session)) -> dict[str, dict[str, int | str]]:
+    """Export video catalog, windows, and vector index manifest into Apache Parquet files."""
+    paths = export_catalog_parquet(session)
+    return {
+        name: {"path": str(path), "bytes": path.stat().st_size}
+        for name, path in paths.items()
+    }

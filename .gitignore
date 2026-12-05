@@ -1,5 +1,15 @@
 # OS
 .DS_Store
+*.ses
+
+# Temporary & Test artifacts
+.playwright-mcp/
+.agents/
+.claude/
+.serena/
+*.log
+*.tmp
+*.backup
 
 # Python
 __pycache__/
@@ -16,29 +26,35 @@ venv/
 output_msvd_clip/
 best.pt
 blip_msvd_finetuned_final/
-Flamingo/best_model-*.pt
-Flamingo/checkpoints/
-Flamingo/old_versions/
+models/Flamingo/best_model-*.pt
+models/Flamingo/checkpoints/
+models/Flamingo/old_versions/
 
 # SpartanVLM — weights and training runs
-SpartanVLM/*.pth
-SpartanVLM/*.pth.tar
-SpartanVLM/runs/
+models/SpartanVLM/*.pth
+models/SpartanVLM/*.pth.tar
+models/SpartanVLM/runs/
 
 # InternVL — ONNX models and training artifacts
-InternVL/checkpoints/*.onnx
-InternVL/lora_adapter/
+models/InternVL/checkpoints/*.onnx
+models/InternVL/lora_adapter/
 
 # Raw datasets
-DATA/MSVD/
-DATA/MSRVTT/
-DATA/vlm_pipeline/data_local/
-DATA/vlm_pipeline/logs/
-DATA/vlm_pipeline/processed_outputs/
+data/MSVD/
+data/MSRVTT/
+data/vlm_pipeline/data_local/
+data/vlm_pipeline/logs/
+data/vlm_pipeline/processed_outputs/
+data/vlm_pipeline/outputs/
+data/vlm_pipeline/processed_videos.json
+data/samples/*.mp4
 
-# Prototype generated/data dirs
-Prototype/videos/
-Prototype/chroma_db/
+# Optional third-party research checkouts (not used by the application)
+references/
+
+# Legacy prototype generated/data dirs
+legacy/prototype/videos/
+legacy/prototype/chroma_db/
 
 # Node / npm
 node_modules/

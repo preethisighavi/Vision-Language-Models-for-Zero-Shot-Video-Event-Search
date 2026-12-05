@@ -17,7 +17,7 @@ export function matchPercent(score: number | null | undefined): number {
 }
 
 export function formatMatch(score: number | null | undefined): string {
-  return `${matchPercent(score)}% match`;
+  return `Similarity ${Math.min(Math.max(score ?? 0, 0), 1).toFixed(2)}`;
 }
 
 export function formatDuration(seconds: number): string {

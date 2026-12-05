@@ -1,9 +1,72 @@
-# Fills in `protocol` and `notes` for rows in results/model_results.csv,
-# which does not have those columns yet. First matching entry wins.
+# Adds evaluation protocol and experiment notes to rows from results/model_results.csv.
+# Aligned strictly with the canonical benchmark results in docs/workbooks/Workbook 2.pdf.
+# The first matching entry wins, so specific source-file matches come first.
 rows:
-  - match: { model: CLIP, dataset: MSVD }
-    protocol: "Test split, all 27,763 captions as queries"
-    notes: "8 frames per video, mean-pooled"
-  - match: { model: CLIP, dataset: MSRVTT }
-    protocol: "1k-A test set, one caption per video"
-    notes: "Fine-tuned on MSVD only, so this is cross-dataset transfer"
+  - match: { source_file: clip_zeroshot_results.json }
+    cohort: "Full test · all captions"
+    protocol: "MSVD test · 27,763 captions · 670 videos"
+    notes: "Zero-shot CLIP ViT-B/32 (models/CLIP/CLIP_eval_zeroshot.ipynb); 8 uniformly sampled frames per video, mean-pooled."
+  - match: { model: CLIP, variant: fine_tuned, dataset: MSVD }
+    cohort: "Full test · all captions"
+    protocol: "MSVD test · 27,763 captions · 670 videos"
+    notes: "Fine-tuned CLIP ViT-B/32 (best.pt; CLIP_eval.ipynb & CLIP_FT_eval.ipynb); 8 uniform frames; 2.5 ms latency from Workbook 2 Fig 10 / CLIP_eval.ipynb."
+  - match: { model: CLIP, variant: fine_tuned, dataset: MSRVTT }
+    cohort: "1k-A test · one caption"
+    protocol: "MSR-VTT 1k-A · 1,000 test videos"
+    notes: "MSVD-fine-tuned CLIP ViT-B/32 evaluated on MSR-VTT 1k-A as cross-dataset domain transfer (CLIP_FT_eval.ipynb)."
+  - match: { model: BLIP, variant: zero_shot, dataset: MSVD }
+    cohort: "Full test · all captions"
+    protocol: "MSVD test · 24,033 caption queries · 670 videos"
+    notes: "Pre-trained Salesforce/blip-itm-base-coco; 3 uniform frames (begin/middle/end), top-2 frame cross-modal matching (Workbook 2 Sec 4.5 / BLIP_12.ipynb)."
+  - match: { model: BLIP, variant: fine_tuned, dataset: MSVD }
+    cohort: "Full test · all captions"
+    protocol: "MSVD test · 24,033 caption queries · 670 videos"
+    notes: "Fine-tuned BLIP ITM-Base; 3 uniform frames, top-2 matching (Workbook 2 Sec 4.5 & Sec 6.1; auxiliary captioning BLEU 0.2539, CIDEr 0.3008)."
+  - match: { model: BLIP, variant: zero_shot, dataset: MSRVTT }
+    cohort: "1k-A test · all captions"
+    protocol: "MSR-VTT test · 18,620 captions · 1,000 videos"
+    notes: "Pre-trained Salesforce/blip-itm-base-coco evaluated across 18,620 captions with 3 frames and top-2 scoring (BLIP_18.ipynb)."
+  - match: { model: BLIP, variant: fine_tuned, dataset: MSRVTT }
+    cohort: "1k-A test · all captions"
+    protocol: "MSR-VTT test · 18,620 captions · 1,000 videos"
+    notes: "Fine-tuned BLIP ITM-Base on MSR-VTT 9k split evaluated across 18,620 test captions (BLIP_18.ipynb)."
+  - match: { model: Flamingo, variant: fine_tuned, dataset: MSVD }
+    cohort: "Full test · all captions"
+    protocol: "MSVD test · 27,763 captions · 670 videos"
+    notes: "MSVD->MSR-VTT fine-tuned Flamingo-inspired dual encoder (NB6/NB7, best_model_msrvtt_ft.pt) evaluated on MSVD test (+4.36 pp R@1 vs MSVD-only)."
+  - match: { model: Flamingo, variant: fine_tuned, dataset: MSRVTT }
+    cohort: "1k-A test · one caption"
+    protocol: "MSR-VTT 1k-A · 1,000 queries · 1,000 videos"
+    notes: "MSVD->MSR-VTT fine-tuned Flamingo-inspired dual encoder (NB6/NB7, best_model_msrvtt_ft.pt) evaluated in-domain on MSR-VTT 1k-A (+13.40 pp R@1 vs NB4)."
+  - match: { model: Flamingo, dataset: MSVD }
+    cohort: "Full test · all captions"
+    protocol: "MSVD test · 27,763 captions · 670 videos"
+    notes: "Flamingo-inspired Perceiver Resampler + TinyLlama-1.1B dual encoder on 8 CLIP ViT-B/32 frame features (Flamingo/NB4_Retrieval_Demo.ipynb)."
+  - match: { model: Flamingo, dataset: MSRVTT }
+    cohort: "1k-A test · one caption"
+    protocol: "MSR-VTT 1k-A · 1,000 queries · 1,000 videos"
+    notes: "Flamingo-inspired Perceiver Resampler + TinyLlama-1.1B dual encoder on MSR-VTT 1k-A (Flamingo/NB4_Retrieval_Demo.ipynb)."
+  - match: { model: SpartanVLM, dataset: MSVD }
+    cohort: "Full test · first caption"
+    protocol: "MSVD test · 670 first-caption queries · 670 videos"
+    notes: "Trained SpaceTimeTransformer + DistilBERT (Spartan_VRLM.pth.tar), 4 frames with divided space-time attention (SpartanVLM/evaluate.py)."
+  - match: { model: SpartanVLM, dataset: MSRVTT }
+    cohort: "1k-A test · one caption"
+    protocol: "MSR-VTT 1k-A · 1,000 queries · 1,000 videos"
+    notes: "Trained SpaceTimeTransformer + DistilBERT (Spartan_VRLM.pth.tar), 4 frames with divided space-time attention (SpartanVLM/evaluate.py)."
+  - match: { model: InternVL, variant: baseline, dataset: MSVD }
+    cohort: "Full test · first caption"
+    protocol: "MSVD test · 670 first-caption queries · 670 videos"
+    notes: "Pre-trained InternVL2 / InternVideo2-CLIP ViT-L/14 baseline, 8 frames; MeanRank 3.02 from Workbook 2 Sec 4.5 & Sec 6.1 (3.05 in Fig 13 screenshot)."
+  - match: { model: InternVL, variant: fine_tuned, dataset: MSVD }
+    cohort: "Full test · first caption"
+    protocol: "MSVD test · 670 first-caption queries · 670 videos"
+    notes: "LoRA-adapted InternVL2 / InternVideo2-CLIP (InternVL_Finetuned.safetensors), 8 uniform frames across 670 MSVD test videos."
+  - match: { model: InternVL, variant: baseline, dataset: MSRVTT }
+    cohort: "1k-A test · one caption"
+    protocol: "MSR-VTT 1k-A · 1,000 queries · 1,000 videos"
+    notes: "Pre-trained InternVL2 / InternVideo2-CLIP baseline, 8 frames; MeanRank 22.45 from Workbook 2 Fig 13."
+  - match: { model: InternVL, variant: fine_tuned, dataset: MSRVTT }
+    cohort: "1k-A test · one caption"
+    protocol: "MSR-VTT 1k-A · 1,000 queries · 1,000 videos"
+    notes: "LoRA-adapted InternVL2 / InternVideo2-CLIP (InternVL_Finetuned.safetensors), 8 uniform frames on MSR-VTT 1k-A."

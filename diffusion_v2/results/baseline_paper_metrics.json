@@ -1,0 +1,30 @@
+[
+  {
+    "prompt": "A red sports car driving smoothly down a wet city street at sunset, cinematic lighting",
+    "num_frames": 17,
+    "resolution": "832x480",
+    "vbench_subject_consistency_dino": 0.9894,
+    "vbench_background_consistency_clip": 0.9966,
+    "vbench_temporal_flickering": 0.9741,
+    "vbench_dynamic_degree_raft": 4.8893,
+    "vbench_motion_smoothness_raft": 0.4201,
+    "clip_score_hessel": 0.8149,
+    "inception_score_salimans": 1.0106,
+    "tag": "car_driving",
+    "generation_time_sec": 201.8
+  },
+  {
+    "prompt": "Ocean waves crashing gently onto a sandy beach at golden hour, realistic",
+    "num_frames": 17,
+    "resolution": "832x480",
+    "vbench_subject_consistency_dino": 0.9807,
+    "vbench_background_consistency_clip": 0.9989,
+    "vbench_temporal_flickering": 0.972,
+    "vbench_dynamic_degree_raft": 1.1248,
+    "vbench_motion_smoothness_raft": 0.7149,
+    "clip_score_hessel": 0.6775,
+    "inception_score_salimans": 1.0514,
+    "tag": "ocean_waves",
+    "generation_time_sec": 343.7
+  }
+]
