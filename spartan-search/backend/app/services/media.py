@@ -135,10 +135,60 @@ def sample_window_frames(src: Path, start: float, end: float, n: int, size: int 
     return frames[idx]
 
 
-def compute_windows(duration: float, window_seconds: float, stride: float, whole_clip: bool) -> list[tuple[float, float]]:
+def extract_timeline_frames(src: Path, fps: float = 2.0, size: int = FRAME_SIZE) -> tuple[np.ndarray, np.ndarray]:
+    """Single-pass decode of a video at fixed `fps` into resized RGB frames + timestamps."""
+    vf = (
+        f"fps={fps:.4f},"
+        f"scale='if(gt(iw,ih),-2,{size})':'if(gt(iw,ih),{size},-2)',crop={size}:{size}"
+    )
+    raw = _run([
+        "ffmpeg", "-v", "error", "-i", str(src),
+        "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
+    ], timeout=600)
+    frame_bytes = size * size * 3
+    count = len(raw) // frame_bytes
+    if count == 0:
+        return np.zeros((0, size, size, 3), np.uint8), np.zeros((0,), np.float32)
+    frames = np.frombuffer(raw[: count * frame_bytes], np.uint8).reshape(count, size, size, 3)
+    times = ((np.arange(count, dtype=np.float32) + 0.5) / fps).astype(np.float32)
+    return frames, times
+
+
+def extract_clip(src: Path, start: float, end: float, dest: Path) -> None:
+    """Trims a frame-accurate playable MP4 subclip covering [start, end]."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    length = max(0.5, float(end) - float(start))
+    tmp = dest.with_suffix(".tmp.mp4")
+    _run([
+        "ffmpeg", "-y", "-v", "error",
+        "-ss", f"{max(0.0, float(start)):.3f}", "-i", str(src), "-t", f"{length:.3f}",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart", str(tmp),
+    ], timeout=300)
+    tmp.replace(dest)
+
+
+def compute_windows(duration: float, window_seconds: float, stride: float, whole_clip: bool,
+                    video_path: Path | None = None) -> list[tuple[float, float]]:
     if whole_clip or duration <= window_seconds:
         return [(0.0, round(duration, 3))]
+
+    # Feature 2: Shot Boundary & Scene-Aware Temporal Windowing
+    # If video_path is provided, detect natural scene cuts to align windows with true shot transitions
+    scene_cuts = []
+    if video_path and Path(video_path).is_file() and duration > 15.0:
+        try:
+            from scenedetect import detect, ContentDetector
+            scenes = detect(str(video_path), ContentDetector(threshold=27.0))
+            for s in scenes:
+                t = float(s[0].get_seconds())
+                if 1.0 <= t <= duration - 1.0:
+                    scene_cuts.append(t)
+        except Exception:
+            pass
+
     windows = []
+    # Primary uniform sliding windows
     n = max(1, math.ceil((duration - window_seconds) / stride) + 1)
     for i in range(n):
         start = min(i * stride, max(duration - window_seconds, 0.0))
@@ -146,6 +196,17 @@ def compute_windows(duration: float, window_seconds: float, stride: float, whole
         if windows and abs(windows[-1][0] - start) < 1e-6:
             continue
         windows.append((round(start, 3), round(end, 3)))
+
+    # Align/insert scene-anchored windows around natural shot cuts
+    for cut in scene_cuts:
+        start_cut = max(0.0, cut - 2.0)
+        end_cut = min(duration, start_cut + window_seconds)
+        start_cut = max(0.0, end_cut - window_seconds)
+        pair = (round(start_cut, 3), round(end_cut, 3))
+        if not any(abs(w[0] - pair[0]) < 2.0 for w in windows):
+            windows.append(pair)
+
+    windows.sort(key=lambda x: x[0])
     return windows
 
 

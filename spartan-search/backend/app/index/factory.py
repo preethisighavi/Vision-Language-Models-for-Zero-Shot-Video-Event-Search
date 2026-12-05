@@ -25,7 +25,12 @@ def _create(model_id: str, collection_id: str) -> VectorIndex:
     if backend == "chroma":
         from app.index.chroma_index import ChromaIndex
 
-        return ChromaIndex(settings.index_dir / "chroma", f"{model_id}__{collection_id}")
+        return ChromaIndex(
+            settings.index_dir / "chroma",
+            f"{model_id}__{collection_id}",
+            host=settings.chroma_host,
+            port=settings.chroma_port,
+        )
     if backend == "pinecone":
         from app.index.pinecone_index import PineconeIndex
 

@@ -17,8 +17,8 @@ export function Logo() {
 
 const LINKS = [
   { to: "/search", label: "Search" },
+  { to: "/generate", label: "Generate" },
   { to: "/compare", label: "Compare" },
-  { to: "/upload", label: "Upload" },
   { to: "/library", label: "Library" },
   { to: "/benchmarks", label: "Benchmarks" },
 ];
@@ -89,7 +89,7 @@ export function Footer() {
       <div className="wrap-app flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <p>Spartan VLM · DATA 298B, Team 1 · San José State University</p>
         <p>
-          Research datasets: MSR-VTT and MSVD. For academic demonstration.{" "}
+          Research benchmarks: MSR-VTT and MSVD. For academic demonstration.{" "}
           <Link to="/about" className="link">
             About
           </Link>

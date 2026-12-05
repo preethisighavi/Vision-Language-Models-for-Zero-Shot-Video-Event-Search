@@ -70,7 +70,7 @@ def require_model(model_id: str) -> ModelAdapter:
     try:
         return registry.get(model_id)
     except Exception:
-        raise ApiError(409, "model_not_ready", f"Model '{model_id}' failed to load.")
+        raise ApiError(409, "model_not_ready", "This model could not open its local files. Check the model folder and try again.")
 
 
 def require_collection(session: Session, collection_id: str) -> Collection:
@@ -84,5 +84,5 @@ def require_index(model_id: str, collection_id: str) -> None:
     if get_index(model_id, collection_id).count() == 0:
         raise ApiError(
             409, "index_not_ready",
-            f"The {collection_id} library is not indexed for {model_id} yet. Run a reindex or try another model.",
+            "No uploaded videos are ready for this model yet. Check the Library for processing progress.",
         )

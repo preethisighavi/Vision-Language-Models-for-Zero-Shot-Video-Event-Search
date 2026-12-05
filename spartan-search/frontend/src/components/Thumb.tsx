@@ -22,7 +22,7 @@ export function Thumb({
   const [failed, setFailed] = useState(false);
   return (
     <div className={`relative aspect-video overflow-hidden bg-video ${rounded} ${className}`}>
-      {!failed && (
+      {!failed && src && (
         <img
           src={src}
           alt={alt}

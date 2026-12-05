@@ -60,3 +60,18 @@ export const ClockIcon = ({ className, size }: P) => (
     <path d="M12 7v5l3 2" />
   </svg>
 );
+
+export const SparklesIcon = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" />
+    <path d="M5 19v-2m-1 1h2M19 5v-2m-1 1h2" />
+  </svg>
+);
+
+export const DownloadIcon = ({ className, size }: P) => (
+  <svg {...base(size)} className={className}>
+    <path d="M12 4v11" />
+    <path d="m7 11 5 5 5-5" />
+    <path d="M5 20h14" />
+  </svg>
+);

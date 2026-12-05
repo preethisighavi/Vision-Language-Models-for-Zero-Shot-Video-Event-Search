@@ -7,11 +7,13 @@ export function ResultCard({
   result,
   selected,
   collectionName,
+  momentMode = false,
   onSelect,
 }: {
   result: SearchResult;
   selected: boolean;
   collectionName?: string;
+  momentMode?: boolean;
   onSelect: () => void;
 }) {
   const top = result.spans[0];
@@ -37,9 +39,11 @@ export function ResultCard({
           <span className="text-[13px] font-semibold text-accent-text">
             {result.rank}. {formatMatch(result.score)}
           </span>
-          <span className="mt-0.5 line-clamp-2 text-[19px] font-semibold leading-snug tracking-[-0.015em]">{result.title}</span>
+          <span className="mt-0.5 line-clamp-2 text-[19px] font-semibold leading-snug tracking-[-0.015em]">
+            {momentMode && top ? `Moment ${result.rank} · ${formatSpan(top)}` : result.title}
+          </span>
           <span className="meta mt-1">
-            {collectionName ?? result.collection} · {formatTime(result.duration)}
+            {momentMode ? result.title : `${collectionName ?? result.collection} · ${formatTime(result.duration)}`}
           </span>
           <span className="mt-auto pt-3">
             <MiniTimeline span={top} duration={result.duration} />

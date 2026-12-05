@@ -20,19 +20,17 @@ export function RankChange({ change }: { change: number | "new" | null }) {
 export function CompareColumn({
   name,
   description,
-  metricLabel,
   results,
   baseline,
-  groundTruth,
   latencyMs,
+  compareMoments = false,
 }: {
   name: string;
   description: string;
-  metricLabel: string;
   results: SearchResult[];
   baseline?: SearchResult[];
-  groundTruth?: string | null;
   latencyMs?: number;
+  compareMoments?: boolean;
 }) {
   const baseRank = new Map((baseline ?? []).map((r) => [r.video_id, r.rank]));
   return (
@@ -42,16 +40,21 @@ export function CompareColumn({
           <h2 className="h-card">{name}</h2>
           <p className="meta mt-1">{description}</p>
         </div>
-        <div className="shrink-0 text-right">
-          <p className="text-[24px] font-semibold tracking-[-0.02em]">{metricLabel}</p>
-          <p className="text-[12px] text-text-secondary">R@1 benchmark{latencyMs !== undefined ? ` · ${latencyMs} ms` : ""}</p>
-        </div>
+        {latencyMs !== undefined && <p className="meta shrink-0 tabular-nums">{latencyMs} ms</p>}
       </header>
       <ol className="mt-2 flex flex-col">
         {results.map((r) => {
-          const prev = baseRank.get(r.video_id);
+          const prev = compareMoments
+            ? baseline?.find((other) => {
+                const current = r.spans[0];
+                const earlier = other.spans[0];
+                if (other.video_id !== r.video_id || !current || !earlier) return false;
+                const overlap = Math.max(0, Math.min(current.end, earlier.end) - Math.max(current.start, earlier.start));
+                const union = Math.max(current.end, earlier.end) - Math.min(current.start, earlier.start);
+                return union > 0 && overlap / union >= 0.3;
+              })?.rank
+            : baseRank.get(r.video_id);
           const change = !baseline ? null : prev === undefined ? ("new" as const) : prev - r.rank;
-          const correct = groundTruth && r.video_id === groundTruth;
           return (
             <li key={r.video_id} className="flex items-center gap-3 border-b border-hairline-soft py-3 last:border-0">
               <span className="w-5 text-[15px] font-semibold tabular-nums text-text-secondary">{r.rank}</span>
@@ -63,9 +66,6 @@ export function CompareColumn({
                   <span className="text-accent-text">{formatMatch(r.score)}</span>
                 </p>
               </div>
-              {correct && (
-                <span className="rounded-pill bg-accent-tint px-2.5 py-0.5 text-[12px] font-semibold text-accent-text">Correct</span>
-              )}
               <RankChange change={change} />
             </li>
           );

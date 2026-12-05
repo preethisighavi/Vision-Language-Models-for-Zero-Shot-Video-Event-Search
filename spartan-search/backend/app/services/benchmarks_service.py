@@ -61,6 +61,7 @@ def load_benchmarks(dataset: str | None = None, model: str | None = None) -> lis
             rows.append(BenchmarkRow(
                 model=_model_label(raw.get("model", ""), raw.get("variant", "")),
                 dataset=DATASET_NAMES.get(raw.get("dataset", ""), raw.get("dataset", "")),
+                cohort=raw.get("cohort") or info.get("cohort", ""),
                 protocol=raw.get("protocol") or info.get("protocol", ""),
                 metric=metric,
                 value=round(value, 6),

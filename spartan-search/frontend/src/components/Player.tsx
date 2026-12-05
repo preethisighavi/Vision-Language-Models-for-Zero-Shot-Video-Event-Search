@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { Span } from "../api/client";
+import { clipUrl, type Span } from "../api/client";
 import { useFeedback } from "../hooks/queries";
-import { formatMatch, formatSpan, formatTime, matchPercent } from "../lib/format";
+import { formatMatch, formatSpan, formatTime } from "../lib/format";
 import { Timeline } from "./Timeline";
 
 export interface PlayerProps {
@@ -17,10 +17,12 @@ export interface PlayerProps {
   modelName?: string;
   queryId?: string;
   showFeedback?: boolean;
+  replayKey?: number;
+  posterUrl?: string;
 }
 
 /** Seeks to the top span and loops it until the user scrubs; moment chips switch the looped span. */
-export function Player({ videoId, title, streamUrl, duration, score, meta, spans, saliency, modelName, queryId, showFeedback = true }: PlayerProps) {
+export function Player({ videoId, title, streamUrl, duration, score, meta, spans, saliency, modelName, queryId, showFeedback = true, replayKey = 0, posterUrl }: PlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(0);
   const [looping, setLooping] = useState(true);
@@ -61,7 +63,13 @@ export function Player({ videoId, title, streamUrl, duration, score, meta, spans
     if (v.readyState >= 1) start();
     else v.addEventListener("loadedmetadata", start, { once: true });
     return () => v.removeEventListener("loadedmetadata", start);
-  }, [videoId, streamUrl, spans, seekTo]);
+  }, [videoId, streamUrl, spans, replayKey, seekTo]);
+
+  function playFullVideo() {
+    setLooping(false);
+    seekTo(0);
+    videoRef.current?.play().catch(() => undefined);
+  }
 
   function onTimeUpdate() {
     const v = videoRef.current;
@@ -93,6 +101,7 @@ export function Player({ videoId, title, streamUrl, duration, score, meta, spans
           ref={videoRef}
           key={streamUrl}
           src={streamUrl}
+          poster={posterUrl}
           className="aspect-video w-full rounded-video bg-video"
           controls
           muted
@@ -104,8 +113,7 @@ export function Player({ videoId, title, streamUrl, duration, score, meta, spans
         />
         {span && (
           <span className="pointer-events-none absolute bottom-14 left-3 rounded-[10px] bg-black/70 px-2.5 py-1 text-[13px] font-medium tabular-nums text-white">
-            Playing {formatSpan(span)}
-            {looping ? " · looping" : ""}
+            {looping ? `Playing ${formatSpan(span)} · looping` : "Playing full video"}
           </span>
         )}
         {modelName && (
@@ -119,12 +127,30 @@ export function Player({ videoId, title, streamUrl, duration, score, meta, spans
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="text-[21px] font-semibold leading-tight tracking-[-0.015em]">{title}</h2>
           {score !== undefined && score !== null && (
-            <span className="text-[15px] font-semibold text-accent-text" aria-label={`${matchPercent(score)} percent match`}>
+            <span className="text-[15px] font-semibold text-accent-text" title="A relative model score, not a probability">
               {formatMatch(score)}
             </span>
           )}
         </div>
         {meta && <p className="meta mt-1">{meta}</p>}
+
+        {span && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="btn-secondary h-9 min-h-0 px-4 text-[13px]" onClick={() => playSpan(active)}>
+              Replay moment
+            </button>
+            <button type="button" className="btn-secondary h-9 min-h-0 px-4 text-[13px]" onClick={playFullVideo}>
+              Play full video
+            </button>
+            <a
+              className="btn-secondary inline-flex h-9 min-h-0 items-center px-4 text-[13px]"
+              href={clipUrl(videoId, span.start, span.end)}
+              download={`${videoId}_${span.start.toFixed(1)}-${span.end.toFixed(1)}.mp4`}
+            >
+              Download clip
+            </a>
+          </div>
+        )}
 
         <div className="mt-4">
           <Timeline spans={spans} duration={duration} saliency={saliency} activeIndex={active} currentTime={time} onSeek={(t) => { setLooping(false); seekTo(t); }} />
@@ -147,7 +173,7 @@ export function Player({ videoId, title, streamUrl, duration, score, meta, spans
                     i === active ? "bg-accent-tint text-accent-text" : "bg-bg text-text-nav hover:bg-fill"
                   }`}
                 >
-                  {formatSpan(s)} · {matchPercent(s.score)}%
+                  {formatSpan(s)} · {formatMatch(s.score)}
                 </button>
               ))}
             </div>
