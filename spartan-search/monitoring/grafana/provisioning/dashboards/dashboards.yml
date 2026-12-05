@@ -8,4 +8,4 @@ providers:
     disableDeletion: false
     editable: true
     options:
-      path: /Users/abhinav/Desktop/DATA298B/Vision-Language-Models-for-Zero-Shot-Video-Event-Search/spartan-search/monitoring/grafana/dashboards
+      path: /etc/grafana/dashboards
