@@ -1,15 +1,15 @@
 import { useEffect, useMemo, useRef } from "react";
 
-import type { BenchmarkRow, ModelInfo } from "../api/client";
+import type { ModelInfo } from "../api/client";
 import { CompareColumn } from "../components/Compare";
-import { LibrarySelect, ModelSwitch, SearchBar } from "../components/Controls";
+import { ModelSwitch, SearchBar, VideoSelect } from "../components/Controls";
 import { EmptyState, ErrorState, IndexBuildingBanner, isIndexNotReady } from "../components/States";
-import { useBenchmarks, useCollections, useCompare, useModels, useSlashFocus } from "../hooks/queries";
-import { resolveSelection, useUrlState } from "../hooks/useSearchState";
-import { formatMetric } from "../lib/format";
+import { UploadAction } from "../components/UploadAction";
+import { useCompare, useJob, useModels, usePreparedModel, useSlashFocus, useVideos } from "../hooks/queries";
+import { useUrlState } from "../hooks/useSearchState";
 
-const PREFERRED_A = ["clip-b32-ft"];
-const PREFERRED_B = ["spartan-v1"];
+const PREFERRED_A = ["spartan-vlm"];
+const PREFERRED_B = ["internvl"];
 
 function pickPair(models: ModelInfo[], a: string | null, b: string | null): [string, string] {
   const ids = models.map((m) => m.id);
@@ -18,34 +18,31 @@ function pickPair(models: ModelInfo[], a: string | null, b: string | null): [str
   return [first, second];
 }
 
-/** Which /benchmarks row belongs to which registered model. Add an entry when a model gets results. */
-const BENCHMARK_NAMES: Record<string, string> = {
-  "clip-b32": "CLIP (zero-shot)",
-  "clip-b32-ft": "CLIP (fine-tuned)",
-  "spartan-v1": "Spartan (v1)",
-};
-
-/** R@1 for a model on the dataset behind the selected library, from /benchmarks. */
-function headlineMetric(rows: BenchmarkRow[] | undefined, model: ModelInfo | undefined, collection: string): string {
-  if (!rows || !model) return "[pending]";
-  const dataset = collection.startsWith("msrvtt") ? "MSR-VTT" : collection.startsWith("msvd") ? "MSVD" : "";
-  const name = BENCHMARK_NAMES[model.id] ?? model.name;
-  const row = rows.find((r) => r.metric === "R@1" && r.dataset === dataset && r.model === name);
-  return row ? formatMetric("R@1", row.value) : "[pending]";
-}
-
 export function ComparePage() {
   const { params, update } = useUrlState();
   const models = useModels();
-  const collections = useCollections();
-  const benchmarks = useBenchmarks();
+  const uploaded = useVideos("uploads", 1, 100);
   const inputRef = useRef<HTMLInputElement>(null);
   useSlashFocus(inputRef);
 
   const q = params.get("q") ?? "";
-  const { collection } = resolveSelection(params, models.data, collections.data);
+  const collection = "uploads";
+  const videoOptions = uploaded.data?.items ?? [];
+  const readyVideos = videoOptions.filter((video) => video.status === "ready");
+  const requestedVideo = params.get("video");
+  const videoId = readyVideos.find((video) => video.id === requestedVideo)?.id ?? readyVideos[0]?.id ?? "";
   const [a, b] = models.data ? pickPair(models.data, params.get("a"), params.get("b")) : ["", ""];
-  const req = useMemo(() => (q && a && b && collection ? { query: q, models: [a, b], collection, top_k: 5 } : null), [q, a, b, collection]);
+  const firstPreparation = usePreparedModel(videoId || undefined, a);
+  const secondPreparation = usePreparedModel(videoId || undefined, b);
+  const firstJob = useJob(firstPreparation.data?.job_id);
+  const secondJob = useJob(secondPreparation.data?.job_id);
+  const bothReady = firstJob.data?.status === "indexed" && secondJob.data?.status === "indexed";
+  const preparationError = firstPreparation.error ?? secondPreparation.error ??
+    (firstJob.data?.status === "failed" ? new Error(firstJob.data.error ?? "Could not prepare the first model.") : null) ??
+    (secondJob.data?.status === "failed" ? new Error(secondJob.data.error ?? "Could not prepare the second model.") : null);
+  const req = useMemo(() => (q && a && b && videoId && bothReady
+    ? { query: q, models: [a, b], collection, top_k: 5, video_id: videoId }
+    : null), [q, a, b, videoId, bothReady]);
   const compare = useCompare(req);
   const info = (id: string) => models.data?.find((m) => m.id === id);
 
@@ -59,7 +56,7 @@ export function ComparePage() {
       <p className="lead mt-4 max-w-[640px]">Run one sentence through two models and see where they agree, and where the ranking moves.</p>
 
       <div className="mt-8 flex flex-col gap-3">
-        <SearchBar ref={inputRef} initial={q} onSubmit={(v) => update({ q: v, a, b, collection })} />
+        <SearchBar ref={inputRef} initial={q} onSubmit={(v) => update({ q: v, a, b, video: videoId, collection: null })} />
         <div className="flex flex-wrap items-center gap-3">
           {models.data && models.data.length >= 2 && (
             <>
@@ -69,15 +66,28 @@ export function ComparePage() {
               <ModelSwitch label="Second model" models={models.data} value={b} onChange={(v) => update({ b: v, a: v === a ? b : a })} />
             </>
           )}
-          {collections.data && <LibrarySelect collections={collections.data} value={collection} onChange={(v) => update({ collection: v })} />}
+          {videoOptions.length > 0 && (
+            <VideoSelect videos={videoOptions} value={videoId} onChange={(video) => update({ video })} />
+          )}
+          <UploadAction />
         </div>
       </div>
 
       <div className="mt-10">
-        {models.data && models.data.length < 2 ? (
-          <EmptyState title="Compare needs two models.">Enable a second model in models.yaml to compare rankings.</EmptyState>
+        {models.error ? (
+          <ErrorState error={models.error} onRetry={() => void models.refetch()} />
+        ) : models.data && models.data.length < 2 ? (
+          <EmptyState title="Compare needs two models.">Choose from the available retrieval models after the API connects.</EmptyState>
+        ) : !videoId ? (
+          <EmptyState title="Upload videos to compare models.">
+            Once a video is ready, both models can search its moments.
+          </EmptyState>
         ) : !q ? (
-          <EmptyState title="Ask the same question twice.">Type a sentence above. Each model returns its top five, side by side.</EmptyState>
+          <EmptyState title="Ask the same question twice.">Type a sentence above. Each model returns its top five moments, side by side.</EmptyState>
+        ) : preparationError ? (
+          <ErrorState error={preparationError} onRetry={() => { void firstPreparation.refetch(); void secondPreparation.refetch(); }} />
+        ) : !bothReady ? (
+          <IndexBuildingBanner message="Preparing this video for both selected models. Comparison will start when both are ready." />
         ) : compare.error ? (
           isIndexNotReady(compare.error) ? <IndexBuildingBanner message={compare.error.message} /> : <ErrorState error={compare.error} onRetry={() => compare.refetch()} />
         ) : (
@@ -88,19 +98,16 @@ export function ComparePage() {
                   key={run.model}
                   name={info(run.model)?.name ?? run.model}
                   description={info(run.model)?.description ?? ""}
-                  metricLabel={headlineMetric(benchmarks.data, info(run.model), collection)}
                   results={run.results}
                   baseline={i > 0 ? compare.data!.runs[0].results : undefined}
-                  groundTruth={compare.data!.ground_truth_video_id}
                   latencyMs={run.latency_ms}
+                  compareMoments
                 />
               ))}
               {compare.isPending &&
                 [0, 1].map((i) => <div key={i} className="card-lg skeleton h-[420px]" aria-hidden />)}
             </div>
-            <p className="meta mt-6 max-w-[760px]">
-              In MSR-VTT 1k-A each query has one correct video. Arrows show the change in rank versus the first model.
-            </p>
+            <p className="meta mt-6 max-w-[760px]">Arrows show how matching moments moved compared with the first model.</p>
           </>
         )}
       </div>

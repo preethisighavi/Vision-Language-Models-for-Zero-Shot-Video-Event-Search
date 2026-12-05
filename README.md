@@ -9,66 +9,85 @@ Searching for a specific moment inside a video is slow and manual. Most systems 
 
 ## Models
 
-Five vision-language approaches are compared under a shared data pipeline and evaluation framework:
+The project contains five vision-language approaches. Their saved retrieval runs use the dataset and query counts shown below; they are not a single identical-protocol comparison.
 
 | Model | Folder | Description |
 |---|---|---|
-| **CLIP** | `CLIP/` | Baseline + fine-tuned zero-shot retrieval (ViT-B/32 frame embeddings + cosine similarity) |
-| **BLIP** | `BLIP/` | Fine-tuned image-captioning model (Query Transformer + frozen LLM) |
-| **Flamingo-inspired** | `Flamingo/` | Perceiver Resampler (frozen CLIP + frozen TinyLlama-1.1B) trained with contrastive loss |
-| **SpartanVLM** | `SpartanVLM/` | Custom SpaceTimeTransformer + DistilBERT dual-encoder, trained from scratch |
-| **InternVL** | `InternVL/` | High-capacity 24-layer ViT dual-encoder, fine-tuned with LoRA + contrastive learning |
+| **CLIP** | `models/CLIP/` | Baseline + fine-tuned zero-shot retrieval (ViT-B/32 frame embeddings + cosine similarity) |
+| **BLIP** | `models/BLIP/` | Fine-tuned BLIP image-text retrieval model with image-grounded text matching |
+| **Flamingo-inspired** | `models/Flamingo/` | Perceiver Resampler (frozen CLIP + frozen TinyLlama-1.1B) trained with contrastive loss |
+| **SpartanVLM** | `models/SpartanVLM/` | Custom SpaceTimeTransformer + DistilBERT dual-encoder, trained from scratch |
+| **InternVL-labelled records** | `models/InternVL/` | Saved InternVideo2-CLIP ONNX-backed retrieval runs and adapter experiments |
 
-## Benchmark Results
+## Benchmark Results (Workbook 2 Canonical)
 
-All models evaluated on the standard 1-caption-per-video text-to-video retrieval protocol (full test gallery). Metrics: Recall@K, Mean Reciprocal Rank (MRR), Median Rank.
+All canonical metrics below match `docs/workbooks/Workbook 2.pdf` (Sections 4.5, 6.1, and 6.4) and `results/model_results.csv`. Full data/checkpoint/script provenance is documented in [results/BENCHMARK_PROVENANCE.md](results/BENCHMARK_PROVENANCE.md).
 
-### MSR-VTT Test (1k split — 1,000 queries)
+The live application's `internvl` option loads an InternVideo2-CLIP ONNX export. The saved results carrying an InternVL2 label should be read with that identity caveat; see the provenance note before comparing architectures.
 
-| Model | R@1 | R@5 | R@10 | MRR | Median Rank |
-|---|---:|---:|---:|---:|---:|
-| CLIP (zero-shot) | ~25% | — | — | — | — |
-| CLIP (fine-tuned) | — | — | — | — | — |
-| BLIP | — | — | — | — | — |
-| Flamingo-inspired | — | — | — | — | — |
-| **SpartanVLM** | **21.60%** | **42.10%** | **54.40%** | **32.12%** | **8.0** |
-| **InternVL (fine-tuned)** | **42.00%** | **65.80%** | **75.30%** | **52.95%** | **2.0** |
+### MSVD Test
 
-### MSVD Test (670 queries)
+| Model | Protocol | R@1 | R@5 | R@10 | MRR | Mean Rank | Median Rank |
+|---|---|---:|---:|---:|---:|---:|---:|
+| CLIP (zero-shot) | 27,763 captions · 670 videos (8 frames) | 33.09% | 59.26% | 69.70% | 45.26% | 23.69 | 3.0 |
+| CLIP (fine-tuned) | 27,763 captions · 670 videos (8 frames) | 36.64% | 67.92% | 78.67% | 50.67% | 14.13 | 2.0 |
+| BLIP (zero-shot) | 24,033 captions · 670 videos (3 frames, top-2) | 37.57% | 65.49% | 74.12% | 50.16% | 20.92 | 2.0 |
+| BLIP (fine-tuned) | 24,033 captions · 670 videos (3 frames, top-2) | 40.01% | 68.93% | 78.03% | 53.02% | 15.75 | 2.0 |
+| Flamingo-inspired | 27,763 captions · 670 videos (8 CLIP frames) | 28.56% | 60.68% | 73.62% | 43.17% | 18.20 | 3.0 |
+| **SpartanVLM** | 670 first-caption queries · 670 videos (4 frames) | **38.66%** | **69.40%** | **79.85%** | **52.55%** | **12.55** | **2.0** |
+| InternVL2 (baseline) | 670 first-caption queries · 670 videos (8 frames) | 65.82% | 91.04% | 95.52% | 76.72% | 3.02 | 1.0 |
+| **InternVL2 (fine-tuned)** | 670 first-caption queries · 670 videos (8 frames, LoRA) | **65.82%** | **91.04%** | **95.67%** | **76.69%** | **3.02** | **1.0** |
 
-| Model | R@1 | R@5 | R@10 | MRR | Median Rank |
-|---|---:|---:|---:|---:|---:|
-| **SpartanVLM** | **38.66%** | **69.40%** | **79.85%** | **52.55%** | **2.0** |
-| **InternVL (fine-tuned)** | **65.82%** | **91.04%** | **95.67%** | **76.69%** | **1.0** |
+### MSR-VTT Test (1k Split — 1,000 Videos)
 
-Full per-model results are in each model's `results/` folder (JSON + IEEE technical reports).
+| Model | Protocol | R@1 | R@5 | R@10 | MRR | Mean Rank | Median Rank |
+|---|---|---:|---:|---:|---:|---:|---:|
+| CLIP (fine-tuned, transfer) | 1,000 videos (MSVD checkpoint) | 34.00% | 58.40% | 68.90% | 45.61% | 27.76 | 3.0 |
+| BLIP (zero-shot) | 18,620 captions · 1,000 videos (3 frames, top-2) | 31.41% | 54.66% | 64.44% | 42.52% | 39.01 | 4.0 |
+| BLIP (fine-tuned) | 18,620 captions · 1,000 videos (3 frames, top-2) | 33.82% | 59.07% | 69.10% | 45.69% | 27.08 | 3.0 |
+| Flamingo-inspired | 1,000 queries · 1,000 videos (8 CLIP frames) | 11.90% | 28.40% | 39.40% | 20.49% | 82.79 | 18.0 |
+| **SpartanVLM** | 1,000 queries · 1,000 videos (4 frames) | **21.60%** | **42.10%** | **54.40%** | **32.12%** | **51.69** | **8.0** |
+| InternVL2 (baseline) | 1,000 queries · 1,000 videos (8 frames) | 41.90% | 65.70% | 75.90% | 52.87% | 22.45 | 2.0 |
+| **InternVL2 (fine-tuned)** | 1,000 queries · 1,000 videos (8 frames, LoRA) | **42.00%** | **65.80%** | **75.30%** | **52.95%** | **22.30** | **2.0** |
 
-## Datasets
-
-- **MSR-VTT** — ~10,000 video clips, 20 categories, multiple human captions per video
-- **MSVD** — ~1,970 short video clips with official train/val/test splits
-- **WebVid** — Large-scale web video dataset used for SpartanVLM and InternVL training augmentation
-
-See `DATA/` for the processing pipeline (Airflow-based ingestion, deduplication, CLIP-quality filtering, keyframe extraction, train/val/test split construction).
+Full shared benchmark metrics are tracked in `results/model_results.csv`, provenance in `results/BENCHMARK_PROVENANCE.md`, and IEEE technical reports live in `docs/reports/`.
 
 ## Repository Structure
 
 ```
 .
-├── pipeline/              # Core feature-extraction pipeline (CLIP embeddings, Pinecone indexing)
-├── DATA/                  # Datasets, EDA notebooks, and the Airflow data-engineering pipeline
-├── CLIP/                  # CLIP zero-shot & fine-tuned retrieval notebooks and results
-├── BLIP/                  # BLIP fine-tuning, evaluation notebooks and results
-├── Flamingo/              # Flamingo-inspired model: architecture, training, evaluation notebooks
-├── SpartanVLM/            # SpartanVLM: custom SpaceTimeTransformer, training, evaluation, results
-├── InternVL/              # InternVL: LoRA fine-tuning, evaluation, Colab notebook, results
-├── Prototype/             # FastAPI + ChromaDB web app for interactive video search
-├── EDA/                   # Exploratory data analysis dashboard and report
-├── Docs/                  # Project workbooks and documentation
-├── requirements.txt       # Dependencies for pipeline/, Flamingo/, and top-level notebooks
+├── spartan-search/        # Primary web application (FastAPI backend + React/Vite frontend + Docker)
+├── models/                # VLM architectures, training/evaluation scripts, notebooks & JSON results
+│   ├── BLIP/              # BLIP training & evaluation notebooks
+│   ├── CLIP/              # CLIP zero-shot, fine-tuning & localization notebooks + results
+│   ├── Flamingo/          # Flamingo Perceiver Resampler model definition & notebooks (NB1–NB4)
+│   ├── InternVL/          # Historically labelled InternVL2 evaluation artifacts
+│   └── SpartanVLM/        # Custom SpaceTimeTransformer model, training & evaluation scripts
+├── data/                  # Datasets, download scripts, sample videos, notebooks & Airflow pipeline
+│   ├── notebooks/         # Download_Datasets.ipynb, EDA_Pipeline.ipynb
+│   ├── samples/           # Local evaluation video clips (excluded from Git)
+│   ├── scripts/           # Dataset preparation scripts
+│   └── vlm_pipeline/      # Airflow DAGs, ingestion/filtering/splitting tasks & intermediate outputs
+├── analysis/              # Exploratory Data Analysis & model inference artifacts
+│   ├── eda/               # Interactive EDA HTML dashboard, scripts & metrics
+│   └── inference/         # Inference notebook & exported JSONL predictions
+├── docs/                  # Project documentation, workbooks, presentations & technical reports
+│   ├── architecture/      # System architecture & data flow documentation
+│   ├── presentations/     # Slide decks (.pptx) & PDF exports
+│   ├── reports/           # IEEE model reports, training guides & EDA reports
+│   └── workbooks/         # Project workbook (.pdf)
+├── images/                # Unified, categorized visual assets
+│   ├── architecture/      # System & model architecture diagrams
+│   ├── benchmarks/        # Evaluation plots, recall curves & metric tables
+│   ├── notebooks/         # Extracted figures from EDA_Pipeline, EDA scripts, BLIP & Flamingo notebooks
+│   ├── ui_screenshots/    # Web UI use-case screenshots
+│   └── workbook_figures/  # Supporting document captures & environment snippets
+├── results/               # Shared cross-model benchmark CSV & logging utility
+├── legacy/                # Early v1 prototypes (Pinecone pipeline & ChromaDB prototype app)
+└── requirements.txt       # Core Python dependencies for notebooks & scripts
 ```
 
-Model weights, raw video files, ONNX model files, and large intermediate data are intentionally excluded from this repository (see `.gitignore`) — they're too large for Git and are managed separately.
+Model weights, raw and sample videos, ONNX model files, large intermediate data, local tool settings, and optional third-party research checkouts are excluded via `.gitignore`.
 
 ## Setup
 
@@ -78,34 +97,14 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-For SpartanVLM specifically:
+### Spartan Search Application (Main App)
+
 ```bash
-cd SpartanVLM
-pip install -r requirements.txt
-python train.py --msrvtt-annotations ../data/msrvtt/msrvtt_train_7k.json \
-                --msrvtt-videos ../data/msrvtt/videos \
-                --msvd-annotations ../data/msvd/msvd_train.json \
-                --msvd-videos ../data/msvd/videos \
-                --webvid-manifest ../data/webvid/manifest.csv \
-                --webvid-videos ../data/webvid/videos
-python evaluate.py --annotations ../data/msrvtt/msrvtt_test_1k.json \
-                   --videos ../data/msrvtt/videos \
-                   --checkpoint Spartan_VRLM.pth.tar
+cd spartan-search
+docker compose up --build
 ```
 
-For InternVL specifically:
-```bash
-cd InternVL
-pip install -r requirements.txt
-python train.py --epochs 10 --batch-size 64
-python evaluate.py --mode baseline
-```
-
-For the Prototype web app specifically:
-```bash
-cd Prototype
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
-
-For the Airflow data pipeline specifically, see `DATA/vlm_pipeline/requirements.txt` and its `docker-compose.yml`.
+For local model scripts:
+- **SpartanVLM:** see `models/SpartanVLM/README.md` and `docs/reports/spartan_vlm_training_guide.md`.
+- **InternVL:** see `models/InternVL/README.md` and `docs/reports/internvl_ieee_methods_and_results.md`.
+- **Airflow Data Pipeline:** see `data/vlm_pipeline/requirements.txt` and `data/vlm_pipeline/docker-compose.yml`.

@@ -24,7 +24,7 @@ interface Turn {
 export function VideoAsk({ videoId, initialModel }: { videoId: string; initialModel?: string }) {
   const video = useVideo(videoId);
   const models = useModels();
-  const list = (models.data ?? []).filter((m) => m.supports_localize);
+  const list = models.data ?? [];
   const [model, setModel] = useState(initialModel ?? "");
   const chosen = list.find((m) => m.id === model) ?? list.find((m) => m.default) ?? list[0];
   const [turns, setTurns] = useState<Turn[]>([]);

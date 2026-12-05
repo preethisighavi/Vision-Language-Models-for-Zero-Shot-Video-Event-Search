@@ -1,0 +1,122 @@
+{
+  "summary": {
+    "model": "zeroscope_v2_576w_lora_after",
+    "num_official_prompts_evaluated": 6,
+    "mean_subject_consistency_dino": 0.9728,
+    "mean_background_consistency_clip": 0.9918,
+    "mean_temporal_flickering": 0.9766,
+    "mean_dynamic_degree_raft": 0.3364,
+    "mean_motion_smoothness_raft": 0.9256,
+    "mean_clip_score_hessel": 0.7135,
+    "mean_inception_score_salimans": 1.1497
+  },
+  "per_prompt": [
+    {
+      "prompt": "a person swimming in ocean",
+      "num_frames": 16,
+      "resolution": "576x320",
+      "vbench_subject_consistency_dino": 0.929,
+      "vbench_background_consistency_clip": 0.9829,
+      "vbench_temporal_flickering": 0.9628,
+      "vbench_dynamic_degree_raft": 0.8172,
+      "vbench_motion_smoothness_raft": 0.8551,
+      "clip_score_hessel": 0.7563,
+      "inception_score_salimans": 1.1271,
+      "vbench_target_dimension": "subject_consistency",
+      "vbench_all_dimensions": [
+        "subject_consistency",
+        "dynamic_degree",
+        "motion_smoothness"
+      ],
+      "generation_time_sec": 104.3
+    },
+    {
+      "prompt": "alley",
+      "num_frames": 16,
+      "resolution": "576x320",
+      "vbench_subject_consistency_dino": 0.9795,
+      "vbench_background_consistency_clip": 0.9923,
+      "vbench_temporal_flickering": 0.9767,
+      "vbench_dynamic_degree_raft": 0.1939,
+      "vbench_motion_smoothness_raft": 0.9484,
+      "clip_score_hessel": 0.7098,
+      "inception_score_salimans": 1.0589,
+      "vbench_target_dimension": "background_consistency",
+      "vbench_all_dimensions": [
+        "scene",
+        "background_consistency"
+      ],
+      "generation_time_sec": 104.9
+    },
+    {
+      "prompt": "In a still frame, a stop sign",
+      "num_frames": 16,
+      "resolution": "576x320",
+      "vbench_subject_consistency_dino": 0.9704,
+      "vbench_background_consistency_clip": 0.9886,
+      "vbench_temporal_flickering": 0.9893,
+      "vbench_dynamic_degree_raft": 0.2314,
+      "vbench_motion_smoothness_raft": 0.936,
+      "clip_score_hessel": 0.7293,
+      "inception_score_salimans": 1.3395,
+      "vbench_target_dimension": "temporal_flickering",
+      "vbench_all_dimensions": [
+        "temporal_flickering"
+      ],
+      "generation_time_sec": 104.8
+    },
+    {
+      "prompt": "Close up of grapes on a rotating table.",
+      "num_frames": 16,
+      "resolution": "576x320",
+      "vbench_subject_consistency_dino": 0.9919,
+      "vbench_background_consistency_clip": 0.9967,
+      "vbench_temporal_flickering": 0.9588,
+      "vbench_dynamic_degree_raft": 0.6036,
+      "vbench_motion_smoothness_raft": 0.9297,
+      "clip_score_hessel": 0.7441,
+      "inception_score_salimans": 1.028,
+      "vbench_target_dimension": "aesthetic_quality",
+      "vbench_all_dimensions": [
+        "overall_consistency",
+        "aesthetic_quality",
+        "imaging_quality"
+      ],
+      "generation_time_sec": 105.0
+    },
+    {
+      "prompt": "a red bicycle",
+      "num_frames": 16,
+      "resolution": "576x320",
+      "vbench_subject_consistency_dino": 0.9932,
+      "vbench_background_consistency_clip": 0.9971,
+      "vbench_temporal_flickering": 0.9837,
+      "vbench_dynamic_degree_raft": 0.1259,
+      "vbench_motion_smoothness_raft": 0.9182,
+      "clip_score_hessel": 0.8052,
+      "inception_score_salimans": 1.0311,
+      "vbench_target_dimension": "color",
+      "vbench_all_dimensions": [
+        "color"
+      ],
+      "generation_time_sec": 105.2
+    },
+    {
+      "prompt": "a person",
+      "num_frames": 16,
+      "resolution": "576x320",
+      "vbench_subject_consistency_dino": 0.9731,
+      "vbench_background_consistency_clip": 0.9932,
+      "vbench_temporal_flickering": 0.9884,
+      "vbench_dynamic_degree_raft": 0.0466,
+      "vbench_motion_smoothness_raft": 0.9665,
+      "clip_score_hessel": 0.5365,
+      "inception_score_salimans": 1.3135,
+      "vbench_target_dimension": "object_class",
+      "vbench_all_dimensions": [
+        "object_class"
+      ],
+      "generation_time_sec": 104.4
+    }
+  ]
+}

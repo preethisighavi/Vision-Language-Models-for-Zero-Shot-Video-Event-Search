@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+
+scrape_configs:
+  - job_name: "spartan-search-api"
+    metrics_path: /metrics
+    static_configs:
+      # Compose DNS resolves the API service; localhost would be Prometheus itself.
+      - targets: ["api:8000"]

@@ -1,0 +1,11 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    uid: spartan-prometheus
+    # Grafana expands this from PROMETHEUS_URL at startup.
+    url: ${PROMETHEUS_URL}
+    isDefault: true
+    editable: true

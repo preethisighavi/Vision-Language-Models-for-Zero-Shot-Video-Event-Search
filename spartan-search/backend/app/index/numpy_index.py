@@ -108,3 +108,20 @@ class NumpyIndex:
         with self._lock:
             self._load()
             return len(self._ids)
+
+    def has_ids(self, ids: Sequence[str]) -> bool:
+        with self._lock:
+            self._load()
+            present = set(self._ids)
+            return all(window_id in present for window_id in ids)
+
+    def get(self, ids: Sequence[str]) -> np.ndarray | None:
+        with self._lock:
+            self._load()
+            if not self._ids or not ids:
+                return None
+            pos = {id_: i for i, id_ in enumerate(self._ids)}
+            indices = [pos[id_] for id_ in ids if id_ in pos]
+            if not indices:
+                return None
+            return self._vectors[indices]

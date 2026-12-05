@@ -77,11 +77,9 @@ def gather_features(model_id: str, windows: list[Window]) -> tuple[np.ndarray, n
 
 
 def neighbour_windows(session: Session, video_id: str, best_window_id: str | None) -> list[Window]:
+    """Returns all windows for the video to supply complete temporal context for TF-VTG contrast scoring."""
     windows = session.exec(select(Window).where(Window.video_id == video_id).order_by(Window.start)).all()
-    if not best_window_id or len(windows) <= 1:
-        return list(windows)
-    idx = next((i for i, w in enumerate(windows) if w.id == best_window_id), 0)
-    return list(windows[max(0, idx - 1): idx + 2])
+    return list(windows)
 
 
 def grounded_answer(query: str, spans: list) -> str:
@@ -96,7 +94,7 @@ def grounded_answer(query: str, spans: list) -> str:
     top = spans[0]
     text = (
         f"The closest moment for “{query}” is {clock(top.start)}–{clock(top.end)} "
-        f"({round(top.score * 100)}% match)."
+        f"(similarity score {top.score:.2f})."
     )
     if len(spans) > 1:
         nxt = spans[1]

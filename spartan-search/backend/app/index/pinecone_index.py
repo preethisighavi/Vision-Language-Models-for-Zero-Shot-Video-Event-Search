@@ -33,3 +33,6 @@ class PineconeIndex:
     def count(self) -> int:
         # self._index.describe_index_stats()["namespaces"].get(self._ns, {}).get("vector_count", 0)
         raise NotImplementedError
+
+    def has_ids(self, ids: Sequence[str]) -> bool:
+        raise NotImplementedError

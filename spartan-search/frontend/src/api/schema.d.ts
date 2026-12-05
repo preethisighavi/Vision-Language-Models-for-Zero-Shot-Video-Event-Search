@@ -311,6 +311,8 @@ export interface components {
             model: string;
             /** Dataset */
             dataset: string;
+            /** Cohort */
+            cohort: string;
             /** Protocol */
             protocol: string;
             /** Metric */
@@ -368,6 +370,8 @@ export interface components {
              * @default 5
              */
             top_k: number;
+            /** Video Id */
+            video_id?: string | null;
         };
         /** CompareResponse */
         CompareResponse: {
@@ -451,7 +455,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "queued" | "uploaded" | "decoding" | "embedding" | "indexed" | "failed";
+            status: "queued" | "uploaded" | "decoding" | "embedding" | "generating" | "indexed" | "failed";
             /** Progress */
             progress: number;
             /** Step Detail */
@@ -664,6 +668,8 @@ export interface components {
             created_at: string;
             /** Windows */
             windows: components["schemas"]["WindowInfo"][];
+            /** Suggested Queries */
+            suggested_queries?: string[];
         };
         /** VideoPage */
         VideoPage: {
@@ -695,6 +701,8 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Suggested Queries */
+            suggested_queries?: string[];
         };
         /** WindowInfo */
         WindowInfo: {

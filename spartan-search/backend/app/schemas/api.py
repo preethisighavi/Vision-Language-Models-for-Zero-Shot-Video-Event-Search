@@ -15,6 +15,7 @@ class ErrorResponse(BaseModel):
 
 class Health(BaseModel):
     status: str
+    index_backend: str = "numpy"
     models_loaded: list[str]
     index_sizes: dict[str, dict[str, int]]
 
@@ -106,6 +107,7 @@ class VideoDetail(BaseModel):
     status: str
     created_at: datetime
     windows: list[WindowInfo]
+    suggested_queries: list[str] = Field(default_factory=list)
 
 
 class VideoSummary(BaseModel):
@@ -116,6 +118,7 @@ class VideoSummary(BaseModel):
     status: str
     thumbnail_url: str
     created_at: datetime
+    suggested_queries: list[str] = Field(default_factory=list)
 
 
 class VideoPage(BaseModel):
@@ -154,6 +157,7 @@ class CompareRequest(BaseModel):
     models: list[str] = Field(min_length=2, max_length=3)
     collection: str
     top_k: int = Field(default=5, ge=1, le=20)
+    video_id: Optional[str] = None
 
 
 class CompareRun(BaseModel):
@@ -173,7 +177,7 @@ class UploadAccepted(BaseModel):
     job_id: str
 
 
-JobStatus = Literal["queued", "uploaded", "decoding", "embedding", "indexed", "failed"]
+JobStatus = Literal["queued", "uploaded", "decoding", "embedding", "generating", "indexed", "failed"]
 
 
 class JobInfo(BaseModel):
@@ -189,6 +193,7 @@ class JobInfo(BaseModel):
 class BenchmarkRow(BaseModel):
     model: str
     dataset: str
+    cohort: str = ""
     protocol: str
     metric: str
     value: float
@@ -227,3 +232,48 @@ class Stats(BaseModel):
     p50_ms: float
     p95_ms: float
     by_model: dict[str, dict[str, float]]
+
+
+class GenerateRequest(BaseModel):
+    prompt: str = Field(min_length=3, max_length=500)
+    negative_prompt: Optional[str] = Field(default=None, max_length=1000)
+    seed: Optional[int] = Field(default=None, ge=0, le=2_147_483_647)
+
+
+class GenerateAccepted(BaseModel):
+    gen_id: str
+    job_id: str
+    model: str
+    quality: str
+
+
+GeneratedStatus = Literal["queued", "generating", "ready", "failed"]
+
+
+class GeneratedVideo(BaseModel):
+    id: str
+    job_id: str
+    prompt: str
+    negative_prompt: str
+    seed: int
+    model: str
+    model_label: str
+    quality: str
+    quality_label: str
+    width: int
+    height: int
+    num_frames: int
+    fps: int
+    steps: int
+    guidance_scale: float
+    duration: float
+    status: GeneratedStatus
+    progress: float
+    step_detail: str
+    error: Optional[str] = None
+    video_url: Optional[str] = None
+    download_url: Optional[str] = None
+    thumbnail_url: Optional[str] = None
+    library_video_id: Optional[str] = None
+    generation_time_sec: Optional[float] = None
+    created_at: datetime

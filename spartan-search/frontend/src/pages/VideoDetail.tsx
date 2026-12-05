@@ -35,7 +35,7 @@ export function VideoDetailPage() {
         </Link>
       </p>
       <h1 className="h-results mt-1">{v?.title ?? " "}</h1>
-      <p className="lead mt-3 max-w-[720px]">Ask a question. The model answers with the moment in this video.</p>
+      <p className="lead mt-3 max-w-[720px]">Describe a moment to find the closest part of this video.</p>
 
       <div className="mt-8">{id && <VideoAsk videoId={id} initialModel={params.get("model") ?? undefined} />}</div>
 
@@ -53,12 +53,12 @@ export function VideoDetailPage() {
               <dt className="text-text-secondary">Licence</dt>
               <dd>{v.license || "–"}</dd>
               <dt className="text-text-secondary">Status</dt>
-              <dd className="capitalize">{v.status}</dd>
+              <dd>{v.status === "ready" ? "Ready to search" : v.status === "failed" ? "Could not process" : "Processing video"}</dd>
             </dl>
           </div>
           <div className="card p-6">
-            <h2 className="text-[19px] font-semibold tracking-[-0.015em]">Indexed windows</h2>
-            <p className="meta mt-1">The video is split into these windows before a model can answer.</p>
+            <h2 className="text-[19px] font-semibold tracking-[-0.015em]">Video sections</h2>
+            <p className="meta mt-1">Search checks these parts of the video for a match.</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {v.windows.map((w) => (
                 <li key={w.id} className="rounded-pill bg-bg px-3 py-1 text-[13px] tabular-nums text-text-nav">

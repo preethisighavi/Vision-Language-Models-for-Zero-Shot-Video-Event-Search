@@ -1,0 +1,72 @@
+{
+  "comparison": {
+    "mean_subject_consistency_dino": {
+      "baseline_before": 0.9725,
+      "baseline_after_3ep": 0.9728,
+      "transfer_delta": 0.0003,
+      "wan21_paper_model": 0.9615
+    },
+    "mean_background_consistency_clip": {
+      "baseline_before": 0.9922,
+      "baseline_after_3ep": 0.9918,
+      "transfer_delta": -0.0004,
+      "wan21_paper_model": 0.989
+    },
+    "mean_temporal_flickering": {
+      "baseline_before": 0.9722,
+      "baseline_after_3ep": 0.9766,
+      "transfer_delta": 0.0044,
+      "wan21_paper_model": 0.9605
+    },
+    "mean_dynamic_degree_raft": {
+      "baseline_before": 0.3228,
+      "baseline_after_3ep": 0.3364,
+      "transfer_delta": 0.0136,
+      "wan21_paper_model": 1.989
+    },
+    "mean_motion_smoothness_raft": {
+      "baseline_before": 0.9256,
+      "baseline_after_3ep": 0.9256,
+      "transfer_delta": 0.0,
+      "wan21_paper_model": 0.5094
+    },
+    "mean_clip_score_hessel": {
+      "baseline_before": 0.7178,
+      "baseline_after_3ep": 0.7135,
+      "transfer_delta": -0.0043,
+      "wan21_paper_model": 0.6509
+    },
+    "mean_inception_score_salimans": {
+      "baseline_before": 1.1396,
+      "baseline_after_3ep": 1.1497,
+      "transfer_delta": 0.0101,
+      "wan21_paper_model": 1.1788
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_mse": 0.10385,
+      "val_mse": 0.09152,
+      "lr": 0.0001,
+      "sec": 980.7,
+      "best": true
+    },
+    {
+      "epoch": 2,
+      "train_mse": 0.09665,
+      "val_mse": 0.09148,
+      "lr": 0.0001,
+      "sec": 1046.1,
+      "best": true
+    },
+    {
+      "epoch": 3,
+      "train_mse": 0.08822,
+      "val_mse": 0.09146,
+      "lr": 0.0001,
+      "sec": 725.5,
+      "best": true
+    }
+  ]
+}

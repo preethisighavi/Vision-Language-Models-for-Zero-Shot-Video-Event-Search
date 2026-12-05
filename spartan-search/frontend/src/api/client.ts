@@ -30,6 +30,48 @@ export interface AskResponse {
   latency_ms: number;
 }
 
+export interface GenerateRequest {
+  prompt: string;
+  negative_prompt?: string | null;
+  seed?: number | null;
+}
+
+export interface GenerateAccepted {
+  gen_id: string;
+  job_id: string;
+  model: string;
+  quality: string;
+}
+
+export interface GeneratedVideo {
+  id: string;
+  job_id: string;
+  prompt: string;
+  negative_prompt: string;
+  seed: number;
+  model: string;
+  model_label: string;
+  quality: string;
+  quality_label: string;
+  width: number;
+  height: number;
+  num_frames: number;
+  fps: number;
+  steps: number;
+  guidance_scale: number;
+  duration: number;
+  status: "queued" | "generating" | "ready" | "failed";
+  progress: number;
+  step_detail: string;
+  error?: string | null;
+  video_url?: string | null;
+  download_url?: string | null;
+  thumbnail_url?: string | null;
+  library_video_id?: string | null;
+  generation_time_sec?: number | null;
+  created_at: string;
+}
+
 export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api/v1";
 
 /** Media URLs from the API are root-relative ("/api/v1/..."). Resolve them against the API origin. */
@@ -84,17 +126,25 @@ export const api = {
   ask: (id: string, query: string, model: string) =>
     post<AskResponse>(`/videos/${encodeURIComponent(id)}/ask`, { query, model }),
   compare: (req: CompareRequest) => post<CompareResponse>("/search/compare", req),
-  upload: (file: File, title?: string, uploadKey?: string) => {
+  upload: (file: File, title?: string, uploadKey?: string, model?: string) => {
     const form = new FormData();
     form.append("file", file);
     if (title) form.append("title", title);
+    if (model) form.append("model", model);
     return request<UploadAccepted>("/videos", {
       method: "POST",
       body: form,
       headers: uploadKey ? { "X-Upload-Key": uploadKey } : undefined,
     });
   },
+  prepareVideoModel: (id: string, model: string) =>
+    post<{ job_id: string }>(`/videos/${encodeURIComponent(id)}/index`, { model }),
   job: (id: string) => request<JobInfo>(`/jobs/${encodeURIComponent(id)}`),
+  generate: (req: GenerateRequest) => post<GenerateAccepted>("/generate", req),
+  generatedList: () => request<GeneratedVideo[]>("/generate"),
+  generatedOne: (id: string) => request<GeneratedVideo>(`/generate/${encodeURIComponent(id)}`),
+  saveGeneratedToLibrary: (id: string) => post<UploadAccepted>(`/generate/${encodeURIComponent(id)}/save`, {}),
+  deleteGenerated: (id: string) => request<void>(`/generate/${encodeURIComponent(id)}`, { method: "DELETE" }),
   benchmarks: () => request<BenchmarkRow[]>("/benchmarks"),
   feedback: (req: FeedbackRequest) => post<{ status: string }>("/feedback", req),
 };
@@ -102,3 +152,5 @@ export const api = {
 export const streamUrl = (videoId: string) => mediaUrl(`${API_BASE.replace(/^https?:\/\/[^/]+/, "")}/videos/${videoId}/stream`);
 export const thumbUrl = (videoId: string, t = 0) =>
   mediaUrl(`${API_BASE.replace(/^https?:\/\/[^/]+/, "")}/videos/${videoId}/thumbnail?t=${t.toFixed(1)}`);
+export const clipUrl = (videoId: string, start: number, end: number) =>
+  mediaUrl(`${API_BASE.replace(/^https?:\/\/[^/]+/, "")}/videos/${videoId}/clip?start=${start.toFixed(2)}&end=${end.toFixed(2)}`);

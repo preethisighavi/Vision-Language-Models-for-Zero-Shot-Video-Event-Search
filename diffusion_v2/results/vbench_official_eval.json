@@ -1,0 +1,121 @@
+{
+  "summary": {
+    "num_official_prompts_evaluated": 6,
+    "mean_subject_consistency_dino": 0.9615,
+    "mean_background_consistency_clip": 0.989,
+    "mean_temporal_flickering": 0.9605,
+    "mean_dynamic_degree_raft": 1.989,
+    "mean_motion_smoothness_raft": 0.5094,
+    "mean_clip_score_hessel": 0.6509,
+    "mean_inception_score_salimans": 1.1788
+  },
+  "per_prompt": [
+    {
+      "prompt": "a person swimming in ocean",
+      "num_frames": 17,
+      "resolution": "832x480",
+      "vbench_subject_consistency_dino": 0.9415,
+      "vbench_background_consistency_clip": 0.9903,
+      "vbench_temporal_flickering": 0.9828,
+      "vbench_dynamic_degree_raft": 1.1332,
+      "vbench_motion_smoothness_raft": 0.6496,
+      "clip_score_hessel": 0.7841,
+      "inception_score_salimans": 1.1747,
+      "vbench_target_dimension": "subject_consistency",
+      "vbench_all_dimensions": [
+        "subject_consistency",
+        "dynamic_degree",
+        "motion_smoothness"
+      ],
+      "generation_time_sec": 230.9
+    },
+    {
+      "prompt": "alley",
+      "num_frames": 17,
+      "resolution": "832x480",
+      "vbench_subject_consistency_dino": 0.9342,
+      "vbench_background_consistency_clip": 0.9737,
+      "vbench_temporal_flickering": 0.9266,
+      "vbench_dynamic_degree_raft": 3.7888,
+      "vbench_motion_smoothness_raft": 0.2934,
+      "clip_score_hessel": 0.3755,
+      "inception_score_salimans": 1.3532,
+      "vbench_target_dimension": "background_consistency",
+      "vbench_all_dimensions": [
+        "scene",
+        "background_consistency"
+      ],
+      "generation_time_sec": 260.2
+    },
+    {
+      "prompt": "In a still frame, a stop sign",
+      "num_frames": 17,
+      "resolution": "832x480",
+      "vbench_subject_consistency_dino": 0.9657,
+      "vbench_background_consistency_clip": 0.9851,
+      "vbench_temporal_flickering": 0.9775,
+      "vbench_dynamic_degree_raft": 1.0024,
+      "vbench_motion_smoothness_raft": 0.6325,
+      "clip_score_hessel": 0.6034,
+      "inception_score_salimans": 1.2739,
+      "vbench_target_dimension": "temporal_flickering",
+      "vbench_all_dimensions": [
+        "temporal_flickering"
+      ],
+      "generation_time_sec": 252.2
+    },
+    {
+      "prompt": "Close up of grapes on a rotating table.",
+      "num_frames": 17,
+      "resolution": "832x480",
+      "vbench_subject_consistency_dino": 0.9905,
+      "vbench_background_consistency_clip": 0.9983,
+      "vbench_temporal_flickering": 0.9575,
+      "vbench_dynamic_degree_raft": 2.7673,
+      "vbench_motion_smoothness_raft": 0.4269,
+      "clip_score_hessel": 0.8142,
+      "inception_score_salimans": 1.0339,
+      "vbench_target_dimension": "aesthetic_quality",
+      "vbench_all_dimensions": [
+        "overall_consistency",
+        "aesthetic_quality",
+        "imaging_quality"
+      ],
+      "generation_time_sec": 244.4
+    },
+    {
+      "prompt": "a red bicycle",
+      "num_frames": 17,
+      "resolution": "832x480",
+      "vbench_subject_consistency_dino": 0.9917,
+      "vbench_background_consistency_clip": 0.9976,
+      "vbench_temporal_flickering": 0.9527,
+      "vbench_dynamic_degree_raft": 0.9297,
+      "vbench_motion_smoothness_raft": 0.6483,
+      "clip_score_hessel": 0.8485,
+      "inception_score_salimans": 1.0223,
+      "vbench_target_dimension": "color",
+      "vbench_all_dimensions": [
+        "color"
+      ],
+      "generation_time_sec": 248.5
+    },
+    {
+      "prompt": "a person",
+      "num_frames": 17,
+      "resolution": "832x480",
+      "vbench_subject_consistency_dino": 0.9454,
+      "vbench_background_consistency_clip": 0.9888,
+      "vbench_temporal_flickering": 0.9659,
+      "vbench_dynamic_degree_raft": 2.3123,
+      "vbench_motion_smoothness_raft": 0.4058,
+      "clip_score_hessel": 0.4794,
+      "inception_score_salimans": 1.2148,
+      "vbench_target_dimension": "object_class",
+      "vbench_all_dimensions": [
+        "object_class"
+      ],
+      "generation_time_sec": 253.0
+    }
+  ]
+}
