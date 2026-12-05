@@ -105,3 +105,13 @@ InternVL,fine_tuned,MSRVTT,R@10,0.753,models/InternVL/results/internvl_finetuned
 InternVL,fine_tuned,MSRVTT,MRR,0.5295214063085032,models/InternVL/results/internvl_finetuned_msr_vtt.json
 InternVL,fine_tuned,MSRVTT,MedianRank,2.0,models/InternVL/results/internvl_finetuned_msr_vtt.json
 InternVL,fine_tuned,MSRVTT,MeanRank,22.304,models/InternVL/results/internvl_finetuned_msr_vtt.json
+CLIP,fine_tuned_v2,MSVD,R@1,0.3648380938659367,clip_finetuned_v2_results.json
+CLIP,fine_tuned_v2,MSVD,R@5,0.6646255808089904,clip_finetuned_v2_results.json
+CLIP,fine_tuned_v2,MSVD,R@10,0.7740157763930411,clip_finetuned_v2_results.json
+CLIP,fine_tuned_v2,MSVD,MRR,0.5018587867848034,clip_finetuned_v2_results.json
+CLIP,fine_tuned_v2,MSVD,MeanRank,15.249504736519828,clip_finetuned_v2_results.json
+CLIP,fine_tuned_v2,MSVD,MedianRank,2.0,clip_finetuned_v2_results.json
+CLIP,fine_tuned_v2,MSVD,avg_query_latency_sec,0.01614055593011273,clip_finetuned_v2_results.json
+CLIP,timestamp_localization,MSVD,TimestampWithinDurationRate,1.0,clip_timestamp_demo_results.json
+CLIP,timestamp_localization,MSVD,AvgSimilarityScore,0.2980463206768036,clip_timestamp_demo_results.json
+CLIP,timestamp_localization,MSVD,NumSamples,5,clip_timestamp_demo_results.json
