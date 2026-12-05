@@ -6,7 +6,7 @@ models:
     class: app.models.local_models.SpartanVLMAdapter
 
   - id: internvl
-    name: InternVL
+    name: InternVL2 (InternVideo2-CLIP)
     description: Finds matching moments in your videos
     class: app.models.local_models.InternVLAdapter
 
@@ -21,6 +21,6 @@ models:
     class: app.models.local_models.CLIPAdapter
 
   - id: flamingo
-    name: Flamingo
+    name: Flamingo-inspired
     description: Local checkpoint video retrieval
     class: app.models.local_models.FlamingoAdapter

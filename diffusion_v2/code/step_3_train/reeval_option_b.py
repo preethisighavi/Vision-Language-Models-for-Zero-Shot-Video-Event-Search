@@ -1,7 +1,7 @@
 """
-Fresh Re-Evaluation of Option B:
+Fresh ZeroScope Re-Evaluation:
   1. Original baseline cerspense/zeroscope_v2_576w (BEFORE transfer learning)
-  2. Fine-tuned cerspense/zeroscope_v2_576w + checkpoints_option_b/zeroscope_lora_best (AFTER transfer learning)
+  2. Fine-tuned cerspense/zeroscope_v2_576w with its LoRA checkpoint (AFTER transfer learning)
   3. 3-way comparison JSON vs untouched Wan2.1-T2V-1.3B-Diffusers (outputs_step0/vbench_official_eval.json)
 """
 

@@ -23,12 +23,14 @@ export function CompareColumn({
   results,
   baseline,
   latencyMs,
+  compareMoments = false,
 }: {
   name: string;
   description: string;
   results: SearchResult[];
   baseline?: SearchResult[];
   latencyMs?: number;
+  compareMoments?: boolean;
 }) {
   const baseRank = new Map((baseline ?? []).map((r) => [r.video_id, r.rank]));
   return (
@@ -42,7 +44,16 @@ export function CompareColumn({
       </header>
       <ol className="mt-2 flex flex-col">
         {results.map((r) => {
-          const prev = baseRank.get(r.video_id);
+          const prev = compareMoments
+            ? baseline?.find((other) => {
+                const current = r.spans[0];
+                const earlier = other.spans[0];
+                if (other.video_id !== r.video_id || !current || !earlier) return false;
+                const overlap = Math.max(0, Math.min(current.end, earlier.end) - Math.max(current.start, earlier.start));
+                const union = Math.max(current.end, earlier.end) - Math.min(current.start, earlier.start);
+                return union > 0 && overlap / union >= 0.3;
+              })?.rank
+            : baseRank.get(r.video_id);
           const change = !baseline ? null : prev === undefined ? ("new" as const) : prev - r.rank;
           return (
             <li key={r.video_id} className="flex items-center gap-3 border-b border-hairline-soft py-3 last:border-0">

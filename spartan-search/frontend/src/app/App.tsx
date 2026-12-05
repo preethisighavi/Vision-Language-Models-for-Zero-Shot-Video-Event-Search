@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
 
 import { Footer, NavBar } from "../components/NavBar";
 import { AboutPage } from "../pages/About";
@@ -10,6 +10,7 @@ import { GeneratePage } from "../pages/Generate";
 import { HomePage } from "../pages/Home";
 import { LibraryPage } from "../pages/Library";
 import { NotFoundPage } from "../pages/NotFound";
+import { UploadPage } from "../pages/Upload";
 import { VideoDetailPage } from "../pages/VideoDetail";
 
 export function makeQueryClient() {
@@ -48,7 +49,7 @@ export function AppRoutes() {
         <Route path="generate" element={<GeneratePage />} />
         <Route path="video/:id" element={<VideoDetailPage />} />
         <Route path="compare" element={<ComparePage />} />
-        <Route path="upload" element={<Navigate to="/" replace />} />
+        <Route path="upload" element={<UploadPage />} />
         <Route path="library" element={<LibraryPage />} />
         <Route path="benchmarks" element={<BenchmarksPage />} />
         <Route path="about" element={<AboutPage />} />

@@ -189,7 +189,12 @@ class SpartanVLMAdapter(_RetrievalOnly):
         in_repo = REPO_ROOT / "models" / "SpartanVLM"
         default_dir = in_repo if in_repo.exists() else DATA298B / "SpartanVLM"
         self.model_dir = Path(model_dir or os.getenv("SPARTAN_MODEL_DIR") or default_dir)
-        self.checkpoint = Path(checkpoint or os.getenv("SPARTAN_CHECKPOINT") or self.model_dir / "Spartan_VRLM.pth.tar")
+        default_checkpoint = self.model_dir / "Spartan_VRLM.pth.tar"
+        if not default_checkpoint.is_file():
+            local_checkpoint = DATA298B / "SpartanVLM" / "Spartan_VRLM.pth.tar"
+            if local_checkpoint.is_file():
+                default_checkpoint = local_checkpoint
+        self.checkpoint = Path(checkpoint or os.getenv("SPARTAN_CHECKPOINT") or default_checkpoint)
         self.device = _resolve_device(device)
         self.model = None
         self.preprocessor = None

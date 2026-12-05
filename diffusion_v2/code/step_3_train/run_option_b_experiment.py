@@ -1,5 +1,5 @@
 """
-Option B End-to-End Experiment:
+ZeroScope End-to-End Experiment:
   1. Download & evaluate separate baseline model (cerspense/zeroscope_v2_576w) BEFORE transfer learning
      on the 6 unmodified official VBench prompts (datasets_v2/vbench_eval/VBench_full_info.json).
   2. Cache 100 clips (73 train + 27 val) from OpenVid-1M, MSVD, MSR-VTT for zeroscope_v2_576w.

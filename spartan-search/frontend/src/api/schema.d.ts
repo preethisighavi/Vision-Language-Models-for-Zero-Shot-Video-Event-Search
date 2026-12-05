@@ -370,6 +370,8 @@ export interface components {
              * @default 5
              */
             top_k: number;
+            /** Video Id */
+            video_id?: string | null;
         };
         /** CompareResponse */
         CompareResponse: {

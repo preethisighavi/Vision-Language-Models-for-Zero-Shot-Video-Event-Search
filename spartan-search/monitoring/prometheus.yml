@@ -6,4 +6,5 @@ scrape_configs:
   - job_name: "spartan-search-api"
     metrics_path: /metrics
     static_configs:
-      - targets: ["localhost:8000"]
+      # Compose DNS resolves the API service; localhost would be Prometheus itself.
+      - targets: ["api:8000"]

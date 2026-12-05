@@ -5,6 +5,7 @@ datasources:
     type: prometheus
     access: proxy
     uid: spartan-prometheus
-    url: http://localhost:9090
+    # Grafana expands this from PROMETHEUS_URL at startup.
+    url: ${PROMETHEUS_URL}
     isDefault: true
     editable: true

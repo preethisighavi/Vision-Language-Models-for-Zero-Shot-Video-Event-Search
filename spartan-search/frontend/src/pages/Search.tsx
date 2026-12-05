@@ -59,6 +59,7 @@ export function SearchPage() {
           <VideoSelect videos={videoOptions} value={videoSelection} onChange={(video) => update({ video, selected: null })} />
           <UploadAction stay model={model} />
         </div>
+        {models.error && <ErrorState error={models.error} onRetry={() => void models.refetch()} />}
         {jobs.length > 0 && (
           <div className="mt-2 text-left">
             <div className="flex items-center justify-between px-1">

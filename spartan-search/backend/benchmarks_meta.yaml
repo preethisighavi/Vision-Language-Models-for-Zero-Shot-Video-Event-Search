@@ -1,5 +1,5 @@
 # Adds evaluation protocol and experiment notes to rows from results/model_results.csv.
-# Aligned strictly with the canonical benchmark results in docs/workbooks/Workbook 2.pdf.
+# Aligned with the recorded benchmark results in results/model_results.csv.
 # The first matching entry wins, so specific source-file matches come first.
 rows:
   - match: { source_file: clip_zeroshot_results.json }

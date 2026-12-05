@@ -157,6 +157,7 @@ class CompareRequest(BaseModel):
     models: list[str] = Field(min_length=2, max_length=3)
     collection: str
     top_k: int = Field(default=5, ge=1, le=20)
+    video_id: Optional[str] = None
 
 
 class CompareRun(BaseModel):

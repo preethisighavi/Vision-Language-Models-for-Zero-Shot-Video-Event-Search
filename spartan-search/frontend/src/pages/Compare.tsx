@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef } from "react";
 
 import type { ModelInfo } from "../api/client";
 import { CompareColumn } from "../components/Compare";
-import { ModelSwitch, SearchBar } from "../components/Controls";
+import { ModelSwitch, SearchBar, VideoSelect } from "../components/Controls";
 import { EmptyState, ErrorState, IndexBuildingBanner, isIndexNotReady } from "../components/States";
 import { UploadAction } from "../components/UploadAction";
-import { useCollections, useCompare, useModels, useSlashFocus } from "../hooks/queries";
+import { useCompare, useJob, useModels, usePreparedModel, useSlashFocus, useVideos } from "../hooks/queries";
 import { useUrlState } from "../hooks/useSearchState";
 
 const PREFERRED_A = ["spartan-vlm"];
@@ -21,15 +21,28 @@ function pickPair(models: ModelInfo[], a: string | null, b: string | null): [str
 export function ComparePage() {
   const { params, update } = useUrlState();
   const models = useModels();
-  const collections = useCollections();
+  const uploaded = useVideos("uploads", 1, 100);
   const inputRef = useRef<HTMLInputElement>(null);
   useSlashFocus(inputRef);
 
   const q = params.get("q") ?? "";
   const collection = "uploads";
-  const hasVideos = (collections.data?.find((c) => c.id === collection)?.video_count ?? 0) > 0;
+  const videoOptions = uploaded.data?.items ?? [];
+  const readyVideos = videoOptions.filter((video) => video.status === "ready");
+  const requestedVideo = params.get("video");
+  const videoId = readyVideos.find((video) => video.id === requestedVideo)?.id ?? readyVideos[0]?.id ?? "";
   const [a, b] = models.data ? pickPair(models.data, params.get("a"), params.get("b")) : ["", ""];
-  const req = useMemo(() => (q && a && b && hasVideos ? { query: q, models: [a, b], collection, top_k: 5 } : null), [q, a, b, hasVideos]);
+  const firstPreparation = usePreparedModel(videoId || undefined, a);
+  const secondPreparation = usePreparedModel(videoId || undefined, b);
+  const firstJob = useJob(firstPreparation.data?.job_id);
+  const secondJob = useJob(secondPreparation.data?.job_id);
+  const bothReady = firstJob.data?.status === "indexed" && secondJob.data?.status === "indexed";
+  const preparationError = firstPreparation.error ?? secondPreparation.error ??
+    (firstJob.data?.status === "failed" ? new Error(firstJob.data.error ?? "Could not prepare the first model.") : null) ??
+    (secondJob.data?.status === "failed" ? new Error(secondJob.data.error ?? "Could not prepare the second model.") : null);
+  const req = useMemo(() => (q && a && b && videoId && bothReady
+    ? { query: q, models: [a, b], collection, top_k: 5, video_id: videoId }
+    : null), [q, a, b, videoId, bothReady]);
   const compare = useCompare(req);
   const info = (id: string) => models.data?.find((m) => m.id === id);
 
@@ -43,7 +56,7 @@ export function ComparePage() {
       <p className="lead mt-4 max-w-[640px]">Run one sentence through two models and see where they agree, and where the ranking moves.</p>
 
       <div className="mt-8 flex flex-col gap-3">
-        <SearchBar ref={inputRef} initial={q} onSubmit={(v) => update({ q: v, a, b, collection: null })} />
+        <SearchBar ref={inputRef} initial={q} onSubmit={(v) => update({ q: v, a, b, video: videoId, collection: null })} />
         <div className="flex flex-wrap items-center gap-3">
           {models.data && models.data.length >= 2 && (
             <>
@@ -53,19 +66,28 @@ export function ComparePage() {
               <ModelSwitch label="Second model" models={models.data} value={b} onChange={(v) => update({ b: v, a: v === a ? b : a })} />
             </>
           )}
+          {videoOptions.length > 0 && (
+            <VideoSelect videos={videoOptions} value={videoId} onChange={(video) => update({ video })} />
+          )}
           <UploadAction />
         </div>
       </div>
 
       <div className="mt-10">
-        {models.data && models.data.length < 2 ? (
-          <EmptyState title="Compare needs two models.">Both local models need to be available before you can compare them.</EmptyState>
-        ) : !hasVideos ? (
+        {models.error ? (
+          <ErrorState error={models.error} onRetry={() => void models.refetch()} />
+        ) : models.data && models.data.length < 2 ? (
+          <EmptyState title="Compare needs two models.">Choose from the available retrieval models after the API connects.</EmptyState>
+        ) : !videoId ? (
           <EmptyState title="Upload videos to compare models.">
-            Once your videos are ready, both models can search the same files.
+            Once a video is ready, both models can search its moments.
           </EmptyState>
         ) : !q ? (
-          <EmptyState title="Ask the same question twice.">Type a sentence above. Each model returns its top five, side by side.</EmptyState>
+          <EmptyState title="Ask the same question twice.">Type a sentence above. Each model returns its top five moments, side by side.</EmptyState>
+        ) : preparationError ? (
+          <ErrorState error={preparationError} onRetry={() => { void firstPreparation.refetch(); void secondPreparation.refetch(); }} />
+        ) : !bothReady ? (
+          <IndexBuildingBanner message="Preparing this video for both selected models. Comparison will start when both are ready." />
         ) : compare.error ? (
           isIndexNotReady(compare.error) ? <IndexBuildingBanner message={compare.error.message} /> : <ErrorState error={compare.error} onRetry={() => compare.refetch()} />
         ) : (
@@ -79,12 +101,13 @@ export function ComparePage() {
                   results={run.results}
                   baseline={i > 0 ? compare.data!.runs[0].results : undefined}
                   latencyMs={run.latency_ms}
+                  compareMoments
                 />
               ))}
               {compare.isPending &&
                 [0, 1].map((i) => <div key={i} className="card-lg skeleton h-[420px]" aria-hidden />)}
             </div>
-            <p className="meta mt-6 max-w-[760px]">Arrows show how each video moved compared with the first model.</p>
+            <p className="meta mt-6 max-w-[760px]">Arrows show how matching moments moved compared with the first model.</p>
           </>
         )}
       </div>

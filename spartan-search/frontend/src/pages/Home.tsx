@@ -131,6 +131,11 @@ export function HomePage() {
             )}
             <UploadAction stay model={model} />
           </div>
+          {models.error && (
+            <div className="mt-6 text-left">
+              <ErrorState error={models.error} onRetry={() => void models.refetch()} />
+            </div>
+          )}
 
           {/* In-place Upload & Processing Indicator */}
           {jobs.length > 0 && (

@@ -1,0 +1,15 @@
+# Repository demo only. These adapters use video titles, not video pixels.
+# Use models.yaml with the separately supplied checkpoints for real inference.
+default: demo
+models:
+  - id: demo
+    name: Demo search
+    description: Title-based example for trying the interface; not a research model
+    class: app.models.mock.MockAdapter
+    params: {embedding_dim: 512, noise: 0.25, latency: false}
+
+  - id: demo-baseline
+    name: Demo comparison
+    description: Second title-based example for trying Compare; not a research model
+    class: app.models.mock.MockAdapter
+    params: {embedding_dim: 512, noise: 0.9, supports_rerank: false, latency: false}

@@ -23,6 +23,15 @@ venv/
 *.env
 
 # Model weights / checkpoints
+*.pt
+*.pth
+*.pth.tar
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.hdf5
+*.bin
 output_msvd_clip/
 best.pt
 blip_msvd_finetuned_final/
@@ -48,6 +57,9 @@ data/vlm_pipeline/processed_outputs/
 data/vlm_pipeline/outputs/
 data/vlm_pipeline/processed_videos.json
 data/samples/*.mp4
+/data/appendix_B_drive_upload/
+/data/appendix_b_drive_upload.zip
+/diffusion_v2/data_splits/
 
 # Optional third-party research checkouts (not used by the application)
 references/
@@ -62,3 +74,6 @@ package-lock.json
 
 # Archives
 *.zip
+
+# Appendix C upload package (large model artifacts)
+Appendix_C/
