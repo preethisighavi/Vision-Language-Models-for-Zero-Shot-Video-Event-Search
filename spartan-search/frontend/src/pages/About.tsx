@@ -11,14 +11,13 @@ export function AboutPage() {
       <h1 className="h-page">About Spartan.</h1>
       <p className="lead mt-4 max-w-[720px]">
         Spartan Search is the demo for our capstone on zero-shot video and event search. You describe what happens in plain language; the system finds the
-        video and the seconds that match, without any labels for your query.
+        video and the closest short section, without any labels for your query.
       </p>
 
       <section className="card-lg mt-12 p-6 sm:p-8" aria-labelledby="arch">
         <h2 id="arch" className="h-card">How it works</h2>
         <p className="mt-2 max-w-[720px] text-text-secondary">
-          Videos are split into short windows and encoded once. A query is encoded, compared with every window, re-ranked for the closest candidates, and then
-          localized to the matching seconds.
+          Uploaded videos are split into short sections and encoded by each model. A query is encoded and compared with those sections, then the closest ones are shown.
         </p>
         <ArchitectureDiagram />
       </section>
@@ -58,11 +57,11 @@ function ArchitectureDiagram() {
     { x: 10, label: "Query", sub: "plain sentence" },
     { x: 190, label: "Text encoder", sub: "one embedding" },
     { x: 370, label: "Stage 1", sub: "vector search" },
-    { x: 550, label: "Re-rank", sub: "top candidates" },
-    { x: 730, label: "Localize", sub: "start – end" },
+    { x: 550, label: "Rank results", sub: "closest first" },
+    { x: 730, label: "Open section", sub: "play the match" },
   ];
   return (
-    <svg viewBox="0 0 900 230" className="mt-6 w-full" role="img" aria-label="Pipeline: a query is encoded, searched against the video index, re-ranked, and localized to a time span. Videos are windowed and encoded offline into the index.">
+    <svg viewBox="0 0 900 230" className="mt-6 w-full" role="img" aria-label="Pipeline: a query is encoded, compared with uploaded video sections, ranked, and opened at the closest section.">
       <defs>
         <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0 0L10 5L0 10z" fill="var(--text-secondary)" />
@@ -81,7 +80,7 @@ function ArchitectureDiagram() {
       <text x={360} y={188} textAnchor="middle" fontSize={12} fill="var(--text-on-dark-secondary)">offline, once per model</text>
       <rect x={570} y={140} width={180} height={64} rx={16} fill="var(--bg)" stroke="var(--hairline)" />
       <text x={660} y={168} textAnchor="middle" fontSize={15} fontWeight={600} fill="var(--text)">Vector index</text>
-      <text x={660} y={188} textAnchor="middle" fontSize={12} fill="var(--text-secondary)">+ frame features</text>
+      <text x={660} y={188} textAnchor="middle" fontSize={12} fill="var(--text-secondary)">one per model</text>
       <line x1={532} y1={172} x2={566} y2={172} stroke="var(--text-secondary)" strokeWidth={1.5} markerEnd="url(#arrow)" />
       <path d="M660 138 V112 H450 V88" fill="none" stroke="var(--text-secondary)" strokeWidth={1.5} markerEnd="url(#arrow)" />
     </svg>

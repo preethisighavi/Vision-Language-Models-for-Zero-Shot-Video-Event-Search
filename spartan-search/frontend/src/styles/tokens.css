@@ -50,7 +50,7 @@
 :root[data-theme="dark"] {
   --bg: #000000;
   --surface: #1c1c1e;
-  --surface-dark: #f5f5f7;
+  --surface-dark: #1c1c1e;
   --video: #000000;
   --fill: #2c2c2e;
   --track: #3a3a3c;
@@ -61,8 +61,8 @@
   --text: #f5f5f7;
   --text-secondary: #a1a1a6;
   --text-nav: #d2d2d7;
-  --text-on-dark: #1d1d1f;
-  --text-on-dark-secondary: #6e6e73;
+  --text-on-dark: #f5f5f7;
+  --text-on-dark-secondary: #a1a1a6;
 
   --accent: #0a66e0;
   --accent-text: #6eb6ff;

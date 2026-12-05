@@ -6,6 +6,8 @@ from sqlmodel import Session, select
 from app.db.session import get_session
 from app.db.tables import Feedback, Video, Window
 from app.errors import ApiError
+from app.index.factory import get_index
+from app.models.base import SpanPrediction
 from app.schemas.api import (
     AskResponse,
     BenchmarkRow,
@@ -31,12 +33,18 @@ def _ground(session: Session, video_id: str, query: str, model: str):
     if video is None:
         raise ApiError(404, "not_found", f"Video '{video_id}' does not exist.")
     adapter = catalog.require_model(model)
-    if not adapter.supports_localize:
-        raise ApiError(409, "localize_unsupported", f"Model '{model}' cannot answer questions about a video.")
     t0 = time.perf_counter()
     text = adapter.encode_text([query])[0]
     windows = list(session.exec(select(Window).where(Window.video_id == video_id).order_by(Window.start)).all())
-    spans, saliency = localize_service.localize(adapter, model, text, windows, video.duration)
+    if adapter.supports_localize:
+        spans, saliency = localize_service.localize(adapter, model, text, windows, video.duration)
+    else:
+        by_id = {window.id: window for window in windows}
+        hits = get_index(model, video.collection).search(text.embedding, k=3, filter={"video_id": video_id})
+        spans = [SpanPrediction(by_id[window_id].start, by_id[window_id].end,
+                                round(max(0.0, min(1.0, (score + 1) / 2)), 3))
+                 for window_id, score, _ in hits if window_id in by_id]
+        saliency = None
     if not windows or (not spans and saliency is None):
         raise ApiError(409, "index_not_ready", f"This video is not indexed for {model} yet.")
     return video, spans, saliency or [], int(round((time.perf_counter() - t0) * 1000))

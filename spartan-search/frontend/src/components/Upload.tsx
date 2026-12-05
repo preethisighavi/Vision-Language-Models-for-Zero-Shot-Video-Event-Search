@@ -1,12 +1,12 @@
 import { useId, useState } from "react";
 
 import type { JobInfo } from "../api/client";
-import { CheckIcon, UploadIcon } from "./Icons";
+import { UploadIcon } from "./Icons";
 
 export function UploadDropzone({
   onFile,
   disabled,
-  maxMb = 200,
+  maxMb = 1024,
   maxMinutes = 10,
 }: {
   onFile: (file: File) => void;
@@ -41,7 +41,7 @@ export function UploadDropzone({
         </span>
         <p className="text-[21px] font-semibold tracking-[-0.015em]">Drop a video here</p>
         <p className="meta">
-          MP4, MOV or WebM · up to {maxMb} MB · up to {maxMinutes} minutes
+          MP4, MOV or WebM · up to {maxMb >= 1024 ? `${maxMb / 1024} GB` : `${maxMb} MB`} · up to {maxMinutes} minutes
         </p>
         <input
           id={id}
@@ -66,73 +66,21 @@ export function UploadDropzone({
   );
 }
 
-const STEPS: { key: string; label: string }[] = [
-  { key: "uploaded", label: "Uploaded" },
-  { key: "decoding", label: "Decoded" },
-  { key: "embedding", label: "Embedding" },
-  { key: "indexed", label: "Indexed" },
-];
-
-function stepIndex(status: JobInfo["status"]): number {
-  switch (status) {
-    case "queued":
-      return 0;
-    case "uploaded":
-      return 1;
-    case "decoding":
-      return 1;
-    case "embedding":
-      return 2;
-    case "indexed":
-      return 4;
-    default:
-      return 0;
-  }
-}
-
-/** Four-step stepper: done steps are filled, the current one spins, pending ones are grey rings. */
 export function JobProgress({ job, title }: { job: JobInfo; title: string }) {
   const failed = job.status === "failed";
-  const current = stepIndex(job.status);
+  const finished = job.status === "indexed";
+  const label = failed ? "Could not process" : finished ? "Ready to search" : job.status === "queued" || job.status === "uploaded" ? "Waiting to process" : "Processing video";
   const pct = Math.round(Math.min(Math.max(job.progress, 0), 1) * 100);
   return (
-    <div className="card p-5">
-      <p className="truncate font-semibold">{title}</p>
-      <ol className="mt-4 flex items-start justify-between gap-2" aria-label="Upload progress">
-        {STEPS.map((s, i) => {
-          const done = i < current;
-          const active = i === current && !failed;
-          return (
-            <li key={s.key} className="flex flex-1 flex-col items-center gap-1.5 text-center" aria-current={active ? "step" : undefined}>
-              <span className="relative grid h-7 w-7 place-items-center">
-                {done ? (
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-accent text-white">
-                    <CheckIcon />
-                  </span>
-                ) : active ? (
-                  <span className="h-7 w-7 animate-spin rounded-full border-[3px] border-fill border-t-accent" />
-                ) : (
-                  <span className={`h-7 w-7 rounded-full border-[3px] ${failed && i === current ? "border-text-secondary" : "border-track"}`} />
-                )}
-              </span>
-              <span className={`text-[12px] font-medium ${done || active ? "text-text" : "text-text-secondary"}`}>{s.label}</span>
-            </li>
-          );
-        })}
-      </ol>
-      <div
-        className="mt-4 h-1.5 w-full overflow-hidden rounded-pill bg-track"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={pct}
-        aria-label="Upload progress"
-      >
-        <div className="h-full rounded-pill bg-accent transition-[width] duration-300 ease-out" style={{ width: `${pct}%` }} />
-      </div>
-      <p className={`mt-2 text-[13px] ${failed ? "font-medium text-text" : "text-text-secondary"}`} role="status">
-        {failed ? `Failed: ${job.error ?? "processing error"}` : `${job.step_detail || "Working"} · ${pct}%`}
-      </p>
+    <div className="card p-4" role="status">
+      <p className="truncate text-[15px] font-semibold" title={title}>{title}</p>
+      <p className="meta mt-1">{label}{!failed && !finished ? ` · ${pct}%` : ""}</p>
+      {!failed && !finished && (
+        <div className="mt-3 h-1.5 w-full overflow-hidden rounded-pill bg-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={`${title} processing progress`}>
+          <div className="h-full rounded-pill bg-accent transition-[width] duration-300 ease-out" style={{ width: `${pct}%` }} />
+        </div>
+      )}
+      {failed && <p className="mt-2 text-[13px] text-text-secondary">{job.error ?? "Please try another file."}</p>}
     </div>
   );
 }

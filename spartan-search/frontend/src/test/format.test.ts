@@ -12,10 +12,10 @@ describe("format", () => {
     expect(formatSpan({ start: 5.3, end: 11 })).toBe("0:05 – 0:11");
   });
 
-  it("shows scores as an integer match percentage", () => {
+  it("labels model similarity without implying a probability", () => {
     expect(matchPercent(0.913)).toBe(91);
     expect(matchPercent(1.4)).toBe(100);
-    expect(formatMatch(0.5)).toBe("50% match");
+    expect(formatMatch(0.5)).toBe("Similarity 0.50");
   });
 
   it("formats benchmark metrics", () => {

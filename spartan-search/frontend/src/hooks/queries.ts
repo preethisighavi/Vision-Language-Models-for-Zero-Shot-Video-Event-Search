@@ -1,14 +1,14 @@
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { api, type CompareRequest, type FeedbackRequest } from "../api/client";
+import { api, type CompareRequest, type FeedbackRequest, type GenerateRequest } from "../api/client";
 
 export function useModels() {
   return useQuery({ queryKey: ["models"], queryFn: api.models, staleTime: 60_000 });
 }
 
 export function useCollections() {
-  return useQuery({ queryKey: ["collections"], queryFn: api.collections, staleTime: 15_000 });
+  return useQuery({ queryKey: ["collections"], queryFn: api.collections, staleTime: 5_000, refetchInterval: 5_000 });
 }
 
 export interface SearchParams {
@@ -34,9 +34,8 @@ export function useSearch(p: SearchParams | null) {
         with_spans: true,
         video_id: p!.videoId ?? null,
       }),
-    placeholderData: keepPreviousData,
     retry: false,
-    staleTime: 30_000,
+    staleTime: 0,
   });
 }
 
@@ -49,6 +48,7 @@ export function useVideos(collection: string | undefined, page: number, pageSize
     queryKey: ["videos", collection, page, pageSize],
     queryFn: () => api.videos(collection, page, pageSize),
     placeholderData: keepPreviousData,
+    refetchInterval: (query) => query.state.data?.items.some((video) => video.status === "queued" || video.status === "processing") ? 2000 : false,
   });
 }
 
@@ -87,8 +87,59 @@ export function useJob(jobId: string | undefined) {
   });
 }
 
+export function usePreparedModel(videoId: string | undefined, model: string) {
+  return useQuery({
+    queryKey: ["prepare-model", videoId, model],
+    enabled: !!videoId && !!model,
+    queryFn: () => api.prepareVideoModel(videoId!, model),
+    retry: false,
+    staleTime: Infinity,
+  });
+}
+
 export function useFeedback() {
   return useMutation({ mutationFn: (req: FeedbackRequest) => api.feedback(req) });
+}
+
+export function useGeneratedVideos() {
+  return useQuery({
+    queryKey: ["generated-videos"],
+    queryFn: api.generatedList,
+    refetchInterval: (q) =>
+      q.state.data?.some((item) => item.status === "queued" || item.status === "generating") ? 2000 : false,
+  });
+}
+
+export function useGenerateVideo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (req: GenerateRequest) => api.generate(req),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["generated-videos"] });
+    },
+  });
+}
+
+export function useSaveGeneratedToLibrary() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (genId: string) => api.saveGeneratedToLibrary(genId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["generated-videos"] });
+      void qc.invalidateQueries({ queryKey: ["videos"] });
+      void qc.invalidateQueries({ queryKey: ["collections"] });
+    },
+  });
+}
+
+export function useDeleteGeneratedVideo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (genId: string) => api.deleteGenerated(genId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["generated-videos"] });
+    },
+  });
 }
 
 /** "/" focuses the main search input from anywhere (unless the user is typing). */
