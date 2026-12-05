@@ -331,9 +331,7 @@ def test_wan21_generation_end_to_end(tmp_path, monkeypatch):
 def test_section_5_1_requirements_contract():
     """Verify measurable system parameters documented in Section 5.1 match code defaults."""
     import yaml
-    from pathlib import Path
-
-    from app.config import Settings
+    from app.config import BACKEND_DIR, Settings
     from app.models.local_models import InternVLAdapter, SpartanVLMAdapter
     from app.services import generate_service
     from app.services.spartan_v2 import MIN_COSINE_BY_MODEL
@@ -349,7 +347,7 @@ def test_section_5_1_requirements_contract():
     assert InternVLAdapter.subclip_seconds == 4.0
     assert set(MIN_COSINE_BY_MODEL.keys()) == {"spartan-vlm", "internvl", "clip", "blip", "flamingo"}
 
-    cfg = yaml.safe_load(Path(defaults.models_yaml).read_text(encoding="utf-8"))
+    cfg = yaml.safe_load((BACKEND_DIR / "models.yaml").read_text(encoding="utf-8"))
     model_ids = [m["id"] for m in cfg["models"]]
     assert model_ids == ["spartan-vlm", "internvl", "blip", "clip", "flamingo"]
 
